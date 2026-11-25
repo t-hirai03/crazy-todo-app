@@ -1,53 +1,71 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import type { UpdateTODO } from "../../../../types";
+import { toDateString } from "../../../../lib/date";
+import { HttpError, sendError } from "../../../../lib/http-error";
+import {
+	applyUpdate,
+	getDeleteError,
+	validateUpdate
+} from "../../../../lib/todo-rules";
+import type { ApiError, TODO } from "../../../../types";
 import { db } from "../../../../utils";
+
+const findIndexOrThrow = (todos: TODO[], id: unknown) => {
+	const index = todos.findIndex((todo) => todo.id === id);
+
+	if (index === -1) {
+		throw new HttpError(404, "TODOが見つかりません");
+	}
+
+	return index;
+};
 
 export default async function handler(
 	req: NextApiRequest,
-	res: NextApiResponse
+	res: NextApiResponse<ApiError | TODO | TODO[]>
 ) {
-	if (req.method === "GET") {
-		const todos = await db.get();
-		const index = todos.findIndex(({ id }) => id === req.query.id);
+	try {
+		if (req.method === "GET") {
+			const todos = await db.get();
 
-		if (index === -1) {
-			res.status(404).end();
-		} else {
-			res.status(200).json(todos[index]);
-		}
-	} else if (req.method === "PATCH") {
-		const todos = await db.get();
-		const index = todos.findIndex(({ id }) => id === req.query.id);
+			res.status(200).json(todos[findIndexOrThrow(todos, req.query.id)]);
+		} else if (req.method === "PATCH") {
+			const nextTodos = await db.update((todos) => {
+				const index = findIndexOrThrow(todos, req.query.id);
+				const result = validateUpdate(
+					todos[index],
+					req.body,
+					toDateString(new Date())
+				);
 
-		if (index === -1) {
-			res.status(404).end();
-		} else {
-			const { completed, content, title } = req.body as UpdateTODO;
-			const todo = todos[index];
+				if ("error" in result) {
+					throw new HttpError(result.status ?? 400, result.error);
+				}
 
-			const nextTodos = todos.with(index, {
-				...todos[index],
-				completed: completed ?? todo.completed,
-				content: content ?? todo.content,
-				title: title ?? todo.title,
-				updatedAt: new Date().toISOString()
+				return todos.with(
+					index,
+					applyUpdate(todos[index], result.value, new Date())
+				);
 			});
 
-			res.status(200).json(await db.save(nextTodos));
-		}
-	} else if (req.method === "DELETE") {
-		const todos = await db.get();
-		const index = todos.findIndex(({ id }) => id === req.query.id);
+			res.status(200).json(nextTodos);
+		} else if (req.method === "DELETE") {
+			await db.update((todos) => {
+				const index = findIndexOrThrow(todos, req.query.id);
+				const error = getDeleteError(todos[index]);
 
-		if (index === -1) {
-			res.status(404).end();
-		} else {
-			await db.save(todos.toSpliced(index, 1));
+				if (error !== null) {
+					throw new HttpError(409, error);
+				}
+
+				return todos.toSpliced(index, 1);
+			});
 
 			res.status(204).end();
+		} else {
+			res.setHeader("Allow", ["GET", "PATCH", "DELETE"]);
+			res.status(405).end();
 		}
-	} else {
-		res.setHeader("Allow", ["GET", "PATCH", "DELETE"]);
-		res.status(405).end();
+	} catch (error) {
+		sendError(res, error);
 	}
 }
