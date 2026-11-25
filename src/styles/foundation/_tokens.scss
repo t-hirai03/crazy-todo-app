@@ -1,5 +1,4 @@
 :root {
-	/* primitive: 色の実体。コンポーネントからは直接参照しない */
 	--palette-white: #ffffff;
 	--palette-black: #000000;
 	--palette-snow: #f8f8f8;
@@ -22,15 +21,14 @@
 	--palette-sky-700: #0b6fa8;
 	--palette-green-700: #037a00;
 
-	/* semantic: 用途の名前。コンポーネントはこちらだけを参照する */
 	--color-bg: var(--palette-ice);
 	--color-surface: var(--palette-white);
 	--color-surface-panel: var(--palette-ice);
-	--color-surface-selected: rgb(161 163 171 / 0.17);
+	--color-surface-selected: color-mix(in srgb, var(--palette-gray-300) 17%, transparent);
 	--color-text: var(--palette-black);
 	--color-text-body: var(--palette-gray-600);
 	--color-text-muted: var(--palette-gray-500);
-	--color-border: rgb(161 163 171 / 0.63);
+	--color-border: color-mix(in srgb, var(--palette-gray-300) 63%, transparent);
 	--color-border-strong: var(--palette-gray-300);
 	--color-brand: var(--palette-coral-500);
 	--color-brand-text: var(--palette-coral-600);
@@ -48,11 +46,18 @@
 	--color-danger-hover: var(--palette-red-800);
 	--color-kind-manual: var(--palette-gray-500);
 	--color-kind-appraisal: var(--palette-sky-700);
-	--color-scrollbar: rgb(105 108 117 / 0.3);
-	--color-scrollbar-hover: rgb(105 108 117 / 0.6);
-	--color-scrollbar-on-brand: rgb(255 255 255 / 0.35);
-	--color-scrollbar-on-brand-hover: rgb(255 255 255 / 0.6);
-	--color-backdrop: rgb(0 0 0 / 0.45);
+	--color-scrollbar: color-mix(in srgb, var(--palette-gray-500) 30%, transparent);
+	--color-scrollbar-hover: color-mix(in srgb, var(--palette-gray-500) 60%, transparent);
+	--color-scrollbar-on-brand: color-mix(in srgb, var(--palette-white) 35%, transparent);
+	--color-scrollbar-on-brand-hover: color-mix(in srgb, var(--palette-white) 60%, transparent);
+	--color-backdrop: color-mix(in srgb, var(--palette-black) 45%, transparent);
+	--color-on-brand-subtle: color-mix(in srgb, var(--palette-white) 85%, transparent);
+	--color-on-brand-divider: color-mix(in srgb, var(--palette-white) 30%, transparent);
+	--color-on-brand-hover: color-mix(in srgb, var(--palette-white) 16%, transparent);
+	--color-on-brand-badge: color-mix(in srgb, var(--palette-black) 15%, transparent);
+	--color-shadow-soft: color-mix(in srgb, var(--palette-black) 8%, transparent);
+	--color-shadow-strong: color-mix(in srgb, var(--palette-black) 12%, transparent);
+	--color-shadow-panel: color-mix(in srgb, var(--palette-black) 25%, transparent);
 	--color-toast: var(--palette-gray-900);
 	--color-on-toast: var(--palette-white);
 
@@ -82,8 +87,9 @@
 	--radius-lg: 14px;
 	--radius-xl: 16px;
 	--radius-full: 999px;
-	--shadow-panel: 0 4px 4px rgb(0 0 0 / 0.25);
-	--shadow-dialog: 0 6px 16px rgb(0 0 0 / 0.08), 0 24px 48px rgb(0 0 0 / 0.12);
+	--shadow-panel: 0 4px 4px var(--color-shadow-panel);
+	--shadow-dialog: 0 6px 16px var(--color-shadow-soft), 0 24px 48px var(--color-shadow-strong);
+	--shadow-sidebar: 0 4px 12px var(--color-shadow-soft);
 
 	--tap-target: 2.75rem;
 	--sidebar-width: 16rem;

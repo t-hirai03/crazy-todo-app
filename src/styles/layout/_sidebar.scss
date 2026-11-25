@@ -1,25 +1,15 @@
 @use "../foundation/breakpoint";
-@use "../foundation/scrollbar";
 
 .l-sidebar {
+	display: flex;
+	flex-direction: column;
 	flex-basis: var(--sidebar-width);
 	flex-grow: 1;
 	align-self: stretch;
-	color: var(--color-on-brand);
-	background-color: var(--color-brand);
-	border-end-start-radius: var(--radius-md);
-	border-end-end-radius: var(--radius-md);
-	box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
 
 	@include breakpoint.app-shell {
 		flex-grow: 0;
 		flex-shrink: 0;
-		overflow-y: auto;
-		border-radius: 0;
-
-		@include scrollbar.thin(
-			var(--color-scrollbar-on-brand),
-			var(--color-scrollbar-on-brand-hover)
-		);
+		min-block-size: 0;
 	}
 }
