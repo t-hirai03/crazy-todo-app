@@ -56,4 +56,15 @@ describe("契約データAPIのクライアント（MSWのモック経由）", (
 
 		await expect(fetchComparables("中目黒")).rejects.toThrow(KanriApiError);
 	});
+
+	it("APIが JSON 以外を返したら KanriApiError にする", async () => {
+		server.use(
+			http.get(
+				`${MOCK_KANRI_API_BASE_URL}/comparables`,
+				() => new HttpResponse("<html>メンテナンス中</html>", { status: 200 })
+			)
+		);
+
+		await expect(fetchComparables("中目黒")).rejects.toThrow(KanriApiError);
+	});
 });

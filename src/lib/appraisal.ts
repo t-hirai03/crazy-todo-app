@@ -8,17 +8,19 @@ import type {
 import { formatDateJa } from "./date";
 import { formatRate, formatYen } from "./format";
 
-// 補正率と閾値はデモ用の仮の値。実務では過去の成約データから管理会社ごとに決める
-export const AGE_RATE_PER_YEAR = 0.01;
-export const WALK_RATE_PER_MINUTE = 0.01;
-export const KEEP_THRESHOLD = 0.03;
-export const MAX_INCREASE_RATE = 0.1;
-export const MIN_COMPARABLES = 3;
-export const MAX_COMPARABLES = 5;
+const AGE_RATE_PER_YEAR = 0.01;
+const WALK_RATE_PER_MINUTE = 0.01;
+const KEEP_THRESHOLD = 0.03;
+const MAX_INCREASE_RATE = 0.1;
+const MIN_COMPARABLES = 3;
+const MAX_COMPARABLES = 5;
 
 const RENT_UNIT = 1000;
 
 export class AppraisalError extends Error {}
+
+export const getRentChangeRate = (currentRent: number, rent: number) =>
+	(rent - currentRent) / currentRent;
 
 const roundRent = (value: number) => Math.round(value / RENT_UNIT) * RENT_UNIT;
 
@@ -31,7 +33,10 @@ export const selectComparables = (
 	comparables: Comparable[]
 ) =>
 	comparables
-		.filter(({ station }) => station === contract.station)
+		.filter(
+			({ area, rent, station }) =>
+				station === contract.station && area > 0 && rent > 0
+		)
 		.toSorted(
 			(a, b) =>
 				Math.abs(a.area - contract.area) - Math.abs(b.area - contract.area)
@@ -68,20 +73,21 @@ const decideProposal = (
 	currentRent: number,
 	appraisedRent: number
 ): { proposal: RentProposal; proposedRent: number } => {
-	const diffRate = (appraisedRent - currentRent) / currentRent;
+	const diffRate = getRentChangeRate(currentRent, appraisedRent);
 
 	if (Math.abs(diffRate) < KEEP_THRESHOLD) {
 		return { proposal: "keep", proposedRent: currentRent };
 	}
 
 	if (diffRate > 0) {
-		return {
-			proposal: "increase",
-			proposedRent: Math.min(
-				appraisedRent,
-				floorRent(currentRent * (1 + MAX_INCREASE_RATE))
-			)
-		};
+		const proposedRent = Math.min(
+			appraisedRent,
+			floorRent(currentRent * (1 + MAX_INCREASE_RATE))
+		);
+
+		return proposedRent > currentRent
+			? { proposal: "increase", proposedRent }
+			: { proposal: "keep", proposedRent: currentRent };
 	}
 
 	return { proposal: "decrease", proposedRent: appraisedRent };
@@ -121,8 +127,7 @@ const buildProposalText = (
 	proposal: RentProposal,
 	proposedRent: number
 ) => {
-	const diffRate =
-		(appraisedRent - contract.currentRent) / contract.currentRent;
+	const diffRate = getRentChangeRate(contract.currentRent, appraisedRent);
 
 	return [
 		`${contract.ownerName} 様`,
@@ -145,6 +150,12 @@ export const appraise = (
 	comparables: Comparable[],
 	now: Date
 ): Appraisal => {
+	if (contract.currentRent <= 0 || contract.area <= 0) {
+		throw new AppraisalError(
+			"契約データの家賃か面積が正しくないため、査定できません。"
+		);
+	}
+
 	const selected = selectComparables(contract, comparables);
 
 	if (selected.length < MIN_COMPARABLES) {

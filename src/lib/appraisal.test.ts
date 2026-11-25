@@ -103,6 +103,37 @@ describe("appraise", () => {
 		expect(proposalText).toContain("ご提案：増額（更新後の家賃 110,000円）");
 	});
 
+	it("上げ幅の上限を1,000円単位に切り捨てると今の家賃を超えないときは、据え置きを提案する", () => {
+		expect(
+			appraise(
+				buildContract({ currentRent: 5000 }),
+				sameComparables(10000),
+				now
+			)
+		).toMatchObject({ proposal: "keep", proposedRent: 5000 });
+	});
+
+	it("面積か成約賃料が0以下の事例は、査定に使わない", () => {
+		const comparables = [
+			...sameComparables(100000),
+			buildComparable({ area: 0, id: "zero-area" }),
+			buildComparable({ id: "zero-rent", rent: 0 })
+		];
+
+		expect(
+			selectComparables(buildContract(), comparables).map(({ id }) => id)
+		).not.toContain("zero-area");
+		expect(
+			selectComparables(buildContract(), comparables).map(({ id }) => id)
+		).not.toContain("zero-rent");
+	});
+
+	it("契約の家賃か面積が0以下なら査定できない", () => {
+		expect(() =>
+			appraise(buildContract({ currentRent: 0 }), sameComparables(100000), now)
+		).toThrow(AppraisalError);
+	});
+
 	it("同じ駅の成約事例が3件未満なら査定できない", () => {
 		expect(() =>
 			appraise(buildContract(), sameComparables(100000, 2), now)

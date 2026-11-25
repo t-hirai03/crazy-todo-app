@@ -2,7 +2,7 @@ import type { Comparable, RenewalContract } from "../types";
 
 export const MOCK_KANRI_API_BASE_URL = "https://kanri.example.test";
 
-export const kanriApiBaseUrl =
+const kanriApiBaseUrl =
 	process.env.KANRI_API_BASE_URL ?? MOCK_KANRI_API_BASE_URL;
 
 export const shouldMockKanriApi = process.env.KANRI_API_BASE_URL === undefined;
@@ -10,13 +10,13 @@ export const shouldMockKanriApi = process.env.KANRI_API_BASE_URL === undefined;
 export class KanriApiError extends Error {}
 
 const request = async <T>(path: string) => {
-	const response = await fetch(new URL(path, kanriApiBaseUrl)).catch(
-		(error: unknown) => {
-			throw new KanriApiError("契約データに接続できませんでした", {
-				cause: error
-			});
-		}
-	);
+	const response = await fetch(
+		`${kanriApiBaseUrl.replace(/\/+$/, "")}${path}`
+	).catch((error: unknown) => {
+		throw new KanriApiError("契約データに接続できませんでした", {
+			cause: error
+		});
+	});
 
 	if (response.status === 404) {
 		return null;
@@ -28,7 +28,13 @@ const request = async <T>(path: string) => {
 		);
 	}
 
-	return (await response.json()) as T;
+	try {
+		return (await response.json()) as T;
+	} catch (error) {
+		throw new KanriApiError("契約データの形式が正しくありません", {
+			cause: error
+		});
+	}
 };
 
 export const fetchRenewalContracts = async (withinMonths: number) =>

@@ -1,4 +1,4 @@
-import { getProposalLabel } from "../lib/appraisal";
+import { getProposalLabel, getRentChangeRate } from "../lib/appraisal";
 import { formatYen } from "../lib/format";
 import type { Appraisal } from "../types";
 import { Icon } from "./Icon";
@@ -23,8 +23,10 @@ function RateChange({ rate }: { rate: number }) {
 }
 
 export function AppraisalSummary({ appraisal }: { appraisal: Appraisal }) {
-	const diffRate =
-		(appraisal.appraisedRent - appraisal.currentRent) / appraisal.currentRent;
+	const diffRate = getRentChangeRate(
+		appraisal.currentRent,
+		appraisal.appraisedRent
+	);
 
 	return (
 		<dl className="p-appraisal-summary">

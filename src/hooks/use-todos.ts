@@ -44,6 +44,22 @@ export const useTodos = (notify: Notify) => {
 		})();
 	}, []);
 
+	useEffect(() => {
+		const refreshToday = () => {
+			if (document.visibilityState === "visible") {
+				setToday(toDateString(new Date()));
+			}
+		};
+
+		document.addEventListener("visibilitychange", refreshToday);
+		window.addEventListener("focus", refreshToday);
+
+		return () => {
+			document.removeEventListener("visibilitychange", refreshToday);
+			window.removeEventListener("focus", refreshToday);
+		};
+	}, []);
+
 	const create = async (input: NewTODO) => {
 		try {
 			setTodos(await todoApi.create(input));
@@ -107,8 +123,12 @@ export const useTodos = (notify: Notify) => {
 			await todoApi.remove(todo.id);
 			setTodos((current) => current.filter(({ id }) => id !== todo.id));
 			notify(`「${todo.title}」を削除しました`);
+
+			return true;
 		} catch (error) {
 			notify(getErrorMessage(error), { tone: "error" });
+
+			return false;
 		}
 	};
 

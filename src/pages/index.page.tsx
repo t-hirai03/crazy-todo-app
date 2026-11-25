@@ -116,15 +116,13 @@ export default function Page() {
 	};
 
 	const runAllAppraisals = async () => {
-		const targets = pendingAppraisals;
+		const targets = pendingAppraisals.filter(
+			({ id }) => !executingIds.includes(id)
+		);
 		setBulkRunning(true);
 		let succeeded = 0;
 
 		for (const todo of targets) {
-			if (executingIds.includes(todo.id)) {
-				continue;
-			}
-
 			if (await execute(todo)) {
 				succeeded += 1;
 			}
@@ -424,9 +422,11 @@ export default function Page() {
 				}}
 				onConfirm={(todo) => {
 					setDeleteTarget(null);
-					setSelectedId(null);
-					void remove(todo).then(() => {
-						headingRef.current?.focus();
+					void remove(todo).then((removed) => {
+						if (removed) {
+							setSelectedId(null);
+							headingRef.current?.focus();
+						}
 					});
 				}}
 				todo={deleteTarget}
