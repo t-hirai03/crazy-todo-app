@@ -26,14 +26,45 @@
 }
 
 .p-side-nav__logo {
-	font-size: var(--font-size-logo);
-	font-weight: 600;
-	line-height: var(--line-height-tight);
-	text-align: center;
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	padding-inline: var(--space-3);
 }
 
-.p-side-nav__logo-sub {
-	color: var(--color-text);
+.p-side-nav__mark {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	font-size: 1.5rem;
+	color: var(--color-brand);
+	background-color: var(--color-surface);
+	border-radius: var(--radius-md);
+
+	> .c-icon {
+		stroke-width: 3;
+	}
+}
+
+.p-side-nav__brand {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	line-height: var(--line-height-tight);
+}
+
+.p-side-nav__name {
+	font-size: var(--font-size-logo);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.p-side-nav__tagline {
+	font-size: var(--font-size-xs);
+	font-weight: 600;
+	color: var(--color-on-brand-subtle);
 }
 
 .p-side-nav__sections {

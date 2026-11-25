@@ -12,10 +12,12 @@ type QuickAddFormProps = {
 
 export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 	const [title, setTitle] = useState("");
+	const [content, setContent] = useState("");
 	const [dueDate, setDueDate] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const titleRef = useRef<HTMLInputElement>(null);
 	const ids = {
+		content: useId(),
 		due: useId(),
 		dueLabel: useId(),
 		title: useId()
@@ -32,7 +34,7 @@ export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 
 		setSubmitting(true);
 		const created = await onCreate({
-			content: "",
+			content,
 			dueDate,
 			title
 		});
@@ -40,6 +42,7 @@ export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 
 		if (created) {
 			setTitle("");
+			setContent("");
 			setDueDate(null);
 			titleRef.current?.focus();
 		}
@@ -85,6 +88,20 @@ export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 					min={today}
 					onChange={setDueDate}
 					value={dueDate}
+				/>
+			</div>
+			<div className="c-field">
+				<label className="c-field__label" htmlFor={ids.content}>
+					詳細（任意）
+				</label>
+				<textarea
+					className="c-input c-input--multiline"
+					id={ids.content}
+					onChange={(event) => {
+						setContent(event.target.value);
+					}}
+					rows={3}
+					value={content}
 				/>
 			</div>
 			<div className="p-quick-add__actions">

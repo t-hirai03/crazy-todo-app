@@ -35,7 +35,13 @@ export function SideNav({ counts, onChange, value }: SideNavProps) {
 	return (
 		<div className="p-side-nav">
 			<p className="p-side-nav__logo">
-				To<span className="p-side-nav__logo-sub">-Do</span>
+				<span aria-hidden="true" className="p-side-nav__mark">
+					<Icon name="check" />
+				</span>
+				<span className="p-side-nav__brand">
+					<span className="p-side-nav__name">To-Do</span>
+					<span className="p-side-nav__tagline">家賃査定つき</span>
+				</span>
 			</p>
 			<nav aria-label="タスクを絞り込む" className="p-side-nav__sections">
 				{SECTIONS.map((section) => (
