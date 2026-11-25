@@ -5,8 +5,6 @@ import { getErrorMessage, todoApi } from "../lib/todo-api";
 import type { NewTODO, TODO, TodoStatus, UpdateTODO } from "../types";
 import type { Notify } from "./use-toast";
 
-export const UNDO_DELAY_MS = 5000;
-
 type LoadState = "error" | "loading" | "ready";
 
 export const useTodos = (notify: Notify) => {

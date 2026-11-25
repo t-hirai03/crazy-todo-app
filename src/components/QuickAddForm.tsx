@@ -17,6 +17,7 @@ export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 	const titleRef = useRef<HTMLInputElement>(null);
 	const ids = {
 		due: useId(),
+		dueLabel: useId(),
 		title: useId()
 	};
 
@@ -75,11 +76,12 @@ export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 				/>
 			</div>
 			<div className="c-field">
-				<label className="c-field__label" htmlFor={ids.due}>
+				<label className="c-field__label" htmlFor={ids.due} id={ids.dueLabel}>
 					期限（任意）
 				</label>
 				<DatePicker
 					id={ids.due}
+					labelId={ids.dueLabel}
 					min={today}
 					onChange={setDueDate}
 					value={dueDate}

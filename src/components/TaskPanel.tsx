@@ -94,6 +94,7 @@ function EditForm({
 	const ids = {
 		content: useId(),
 		due: useId(),
+		dueLabel: useId(),
 		title: useId()
 	};
 
@@ -130,11 +131,12 @@ function EditForm({
 				/>
 			</div>
 			<div className="c-field">
-				<label className="c-field__label" htmlFor={ids.due}>
+				<label className="c-field__label" htmlFor={ids.due} id={ids.dueLabel}>
 					期限
 				</label>
 				<DatePicker
 					id={ids.due}
+					labelId={ids.dueLabel}
 					min={today}
 					onChange={setDueDate}
 					value={dueDate}

@@ -15,6 +15,7 @@ import { Icon } from "./Icon";
 
 type DatePickerProps = {
 	id: string;
+	labelId: string;
 	min: string;
 	onChange: (value: string | null) => void;
 	value: string | null;
@@ -27,16 +28,21 @@ const KEY_STEPS: Record<string, number> = {
 	ArrowUp: -7
 };
 
-const POPOVER_WIDTH = 296;
 const VIEWPORT_MARGIN = 8;
 
-export function DatePicker({ id, min, onChange, value }: DatePickerProps) {
+export function DatePicker({
+	id,
+	labelId,
+	min,
+	onChange,
+	value
+}: DatePickerProps) {
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const popoverRef = useRef<HTMLDivElement>(null);
 	const [open, setOpen] = useState(false);
 	const [focusDate, setFocusDate] = useState(value ?? min);
-	const [position, setPosition] = useState({ left: 0, top: 0 });
 	const monthId = useId();
+	const valueId = useId();
 	const viewMonth = toMonthStart(focusDate);
 
 	useEffect(() => {
@@ -48,23 +54,19 @@ export function DatePicker({ id, min, onChange, value }: DatePickerProps) {
 	}, [focusDate, open]);
 
 	const openPicker = () => {
-		const rect = triggerRef.current?.getBoundingClientRect();
+		const trigger = triggerRef.current;
+		const popover = popoverRef.current;
 
-		if (rect !== undefined) {
-			setPosition({
-				left: Math.max(
-					VIEWPORT_MARGIN,
-					Math.min(
-						rect.left,
-						window.innerWidth - POPOVER_WIDTH - VIEWPORT_MARGIN
-					)
-				),
-				top: rect.bottom + 4
-			});
+		if (trigger === null || popover === null) {
+			return;
 		}
 
 		setFocusDate(value !== null && value >= min ? value : min);
-		popoverRef.current?.showPopover();
+		popover.showPopover();
+		const rect = trigger.getBoundingClientRect();
+		const maxLeft = window.innerWidth - popover.offsetWidth - VIEWPORT_MARGIN;
+		popover.style.left = `${String(Math.max(VIEWPORT_MARGIN, Math.min(rect.left, maxLeft)))}px`;
+		popover.style.top = `${String(rect.bottom + 4)}px`;
 	};
 
 	const close = () => {
@@ -109,6 +111,7 @@ export function DatePicker({ id, min, onChange, value }: DatePickerProps) {
 		<div className="c-date-picker">
 			<button
 				aria-haspopup="dialog"
+				aria-labelledby={`${labelId} ${valueId}`}
 				className={cx("c-date-picker__trigger", value === null && "is-empty")}
 				id={id}
 				onClick={openPicker}
@@ -116,7 +119,9 @@ export function DatePicker({ id, min, onChange, value }: DatePickerProps) {
 				type="button"
 			>
 				<Icon name="calendar" />
-				{value === null ? "期限を選ぶ" : formatDateWithWeekday(value)}
+				<span id={valueId}>
+					{value === null ? "期限を選ぶ" : formatDateWithWeekday(value)}
+				</span>
 			</button>
 			<div
 				aria-label="期限を選ぶ"
@@ -134,7 +139,6 @@ export function DatePicker({ id, min, onChange, value }: DatePickerProps) {
 				popover="auto"
 				ref={popoverRef}
 				role="dialog"
-				style={{ left: position.left, top: position.top }}
 			>
 				<div className="c-date-picker__quick">
 					{quickPicks.map((pick) => (

@@ -22,17 +22,6 @@
 	gap: var(--space-4);
 }
 
-.p-side-nav__section {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-2);
-}
-
-.p-side-nav__section + .p-side-nav__section {
-	padding-block-start: var(--space-4);
-	border-block-start: 1px solid rgb(255 255 255 / 0.3);
-}
-
 .p-side-nav__list {
 	display: flex;
 	flex-wrap: wrap;
@@ -41,6 +30,11 @@
 	> li {
 		flex: 1 1 9rem;
 	}
+}
+
+.p-side-nav__list + .p-side-nav__list {
+	padding-block-start: var(--space-4);
+	border-block-start: 1px solid rgb(255 255 255 / 0.3);
 }
 
 .p-side-nav__item {
