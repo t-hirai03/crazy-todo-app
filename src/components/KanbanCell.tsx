@@ -7,31 +7,26 @@ import {
 	STATUS_LABELS,
 	STATUS_MODIFIERS
 } from "../lib/task-status";
-import type { TodoKind, TodoStatus } from "../types";
+import type { TodoStatus } from "../types";
 import { Icon } from "./Icon";
 
 type KanbanCellProps = {
-	blocked: boolean;
 	children: ReactNode;
 	count: number;
-	kind: TodoKind;
-	placeholder: string | null;
+	placeholder: string;
 	status: TodoStatus;
 	top?: ReactNode;
 };
 
 export function KanbanCell({
-	blocked,
 	children,
 	count,
-	kind,
 	placeholder,
 	status,
 	top
 }: KanbanCellProps) {
 	const { isOver, setNodeRef } = useDroppable({
-		disabled: blocked,
-		id: toCellId(kind, status)
+		id: toCellId(status)
 	});
 
 	return (
@@ -40,8 +35,7 @@ export function KanbanCell({
 			className={cx(
 				"p-kanban-cell",
 				`p-kanban-cell--${STATUS_MODIFIERS[status]}`,
-				isOver && "is-over",
-				blocked && "is-blocked"
+				isOver && "is-over"
 			)}
 			ref={setNodeRef}
 		>
@@ -53,9 +47,7 @@ export function KanbanCell({
 			<div className="p-kanban-cell__body">
 				{top}
 				{count === 0 ? (
-					placeholder === null ? null : (
-						<p className="p-kanban-cell__placeholder">{placeholder}</p>
-					)
+					<p className="p-kanban-cell__placeholder">{placeholder}</p>
 				) : (
 					<ul className="p-kanban-cell__list">{children}</ul>
 				)}

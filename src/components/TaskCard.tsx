@@ -2,7 +2,6 @@ import { useDraggable } from "@dnd-kit/core";
 import type { KeyboardEventHandler, PointerEventHandler } from "react";
 import { cx } from "../lib/class-names";
 import { toLocalDateString } from "../lib/date";
-import { getEditableStatuses, STATUS_LABELS } from "../lib/task-status";
 import { summarizeContent } from "../lib/todo-text";
 import type { TODO, TodoStatus } from "../types";
 import { DueLabel } from "./DueLabel";
@@ -14,27 +13,15 @@ const STATUS_ICONS: Record<TodoStatus, string> = {
 	todo: "/figma/status-not-started.svg"
 };
 
-type TaskCardActions = {
-	error: string | undefined;
-	executing: boolean;
-	onExecute: (todo: TODO) => void;
+type TaskCardProps = {
 	onOpen: (todo: TODO) => void;
 	onToggle: (todo: TODO) => void;
 	today: string;
 	todo: TODO;
 };
 
-function CardContent({
-	error,
-	executing,
-	onExecute,
-	onOpen,
-	onToggle,
-	today,
-	todo
-}: TaskCardActions) {
+function CardContent({ onOpen, onToggle, today, todo }: TaskCardProps) {
 	const summary = summarizeContent(todo.content);
-	const toggleable = getEditableStatuses(todo).includes("done");
 
 	return (
 		<>
@@ -42,7 +29,6 @@ function CardContent({
 				<input
 					checked={todo.completed}
 					className="u-visually-hidden"
-					disabled={!toggleable}
 					onChange={() => {
 						onToggle(todo);
 					}}
@@ -50,9 +36,7 @@ function CardContent({
 				/>
 				<img alt="" height="14" src={STATUS_ICONS[todo.status]} width="14" />
 				<span className="u-visually-hidden">
-					{toggleable
-						? `「${todo.title}」を${todo.completed ? "未完了に戻す" : "完了にする"}`
-						: `「${todo.title}」は${STATUS_LABELS[todo.status]}です`}
+					{`「${todo.title}」を${todo.completed ? "未完了に戻す" : "完了にする"}`}
 				</span>
 			</label>
 			<div className="p-task-card__body">
@@ -67,7 +51,7 @@ function CardContent({
 						{todo.title}
 					</button>
 				</h3>
-				{summary === "" || todo.kind === "rentAppraisal" ? null : (
+				{summary === "" ? null : (
 					<p className="p-task-card__summary">{summary}</p>
 				)}
 				<p className="p-task-card__meta">
@@ -79,51 +63,21 @@ function CardContent({
 						today={today}
 					/>
 				</p>
-				{error === undefined ? null : (
-					<p className="p-task-card__error" role="alert">
-						<Icon name="alert" />
-						{error}
-					</p>
-				)}
 			</div>
-			{todo.kind === "rentAppraisal" && !todo.completed ? (
-				<button
-					className="c-button c-button--outline c-button--small p-task-card__action"
-					disabled={executing}
-					onClick={() => {
-						onExecute(todo);
-					}}
-					type="button"
-				>
-					{executing ? (
-						<>
-							<span aria-hidden="true" className="c-spinner" />
-							査定中…
-						</>
-					) : (
-						<>
-							<Icon name="yen" />
-							査定する
-						</>
-					)}
-				</button>
-			) : null}
 		</>
 	);
 }
 
-export function TaskCard(props: TaskCardActions & { draggable: boolean }) {
-	const { draggable, executing, todo } = props;
+export function TaskCard(props: TaskCardProps) {
+	const { todo } = props;
 	const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef } =
-		useDraggable({ disabled: !draggable || executing, id: todo.id });
+		useDraggable({ id: todo.id });
 
 	return (
 		<li
-			aria-busy={executing}
 			className={cx(
 				"p-task-card",
 				todo.completed && "is-completed",
-				draggable && "is-draggable",
 				isDragging && "is-dragging"
 			)}
 			onPointerDown={
@@ -132,18 +86,16 @@ export function TaskCard(props: TaskCardActions & { draggable: boolean }) {
 			ref={setNodeRef}
 		>
 			<CardContent {...props} />
-			{draggable ? (
-				<button
-					{...attributes}
-					aria-label={`「${todo.title}」を別の列へ移動`}
-					className="p-task-card__handle"
-					onKeyDown={listeners?.onKeyDown as KeyboardEventHandler | undefined}
-					ref={setActivatorNodeRef}
-					type="button"
-				>
-					<Icon name="grip" />
-				</button>
-			) : null}
+			<button
+				{...attributes}
+				aria-label={`「${todo.title}」を別の列へ移動`}
+				className="p-task-card__handle"
+				onKeyDown={listeners?.onKeyDown as KeyboardEventHandler | undefined}
+				ref={setActivatorNodeRef}
+				type="button"
+			>
+				<Icon name="grip" />
+			</button>
 		</li>
 	);
 }
@@ -151,16 +103,10 @@ export function TaskCard(props: TaskCardActions & { draggable: boolean }) {
 export function TaskCardPreview({
 	today,
 	todo
-}: {
-	today: string;
-	todo: TODO;
-}) {
+}: Pick<TaskCardProps, "today" | "todo">) {
 	return (
 		<div className="p-task-card is-overlay">
 			<CardContent
-				error={undefined}
-				executing={false}
-				onExecute={() => {}}
 				onOpen={() => {}}
 				onToggle={() => {}}
 				today={today}

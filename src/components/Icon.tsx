@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { IconName } from "../lib/kind-meta";
+import type { IconName } from "../lib/icon-name";
 
 const PATHS: Record<IconName, ReactNode> = {
 	alert: (

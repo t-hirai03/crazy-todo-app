@@ -1,5 +1,5 @@
 import { cx } from "../lib/class-names";
-import type { IconName } from "../lib/kind-meta";
+import type { IconName } from "../lib/icon-name";
 import type { ViewFilter } from "../lib/todo-groups";
 import { Icon } from "./Icon";
 

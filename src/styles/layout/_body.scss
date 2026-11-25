@@ -1,6 +1,5 @@
 @use "../foundation/breakpoint";
 
-// メディアクエリを使わず、メインが60%未満になったらサイドバーを上に折り返す（Every Layout の Sidebar パターン）
 .l-body {
 	display: flex;
 	flex-wrap: wrap;

@@ -1,7 +1,6 @@
 import { diffDays, formatMonthDay } from "../lib/date";
+import { UPCOMING_DAYS } from "../lib/todo-groups";
 import { Icon } from "./Icon";
-
-const SOON_DAYS = 7;
 
 type DueLabelProps = {
 	completedAt: string | null;
@@ -24,9 +23,9 @@ const describeDue = (dueDate: string, today: string) => {
 	}
 
 	return {
-		modifier: days <= SOON_DAYS ? "c-due--soon" : "",
+		modifier: days <= UPCOMING_DAYS ? "c-due--soon" : "",
 		text:
-			days <= SOON_DAYS
+			days <= UPCOMING_DAYS
 				? `${formatMonthDay(dueDate)}まで（あと${String(days)}日）`
 				: `${formatMonthDay(dueDate)}まで`
 	};

@@ -1,13 +1,13 @@
 .p-task-card {
 	position: relative;
 	display: grid;
-	grid-template-areas:
-		"check body handle"
-		". action .";
+	grid-template-areas: "check body handle";
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	column-gap: var(--space-2);
 	align-items: start;
 	padding: var(--space-3) var(--space-3) var(--space-3) var(--space-1);
+	cursor: grab;
+	touch-action: none;
 	background-color: var(--color-surface);
 	border: 1px solid var(--color-border-strong);
 	border-radius: var(--radius-lg);
@@ -21,11 +21,6 @@
 
 	&.is-completed {
 		background-color: transparent;
-	}
-
-	&.is-draggable {
-		cursor: grab;
-		touch-action: none;
 	}
 
 	&.is-dragging {
@@ -57,12 +52,8 @@
 	cursor: pointer;
 	border-radius: var(--radius-full);
 
-	&:hover:not(:has(:disabled)) {
+	&:hover {
 		background-color: var(--color-surface-panel);
-	}
-
-	&:has(:disabled) {
-		cursor: not-allowed;
 	}
 
 	&:has(:focus-visible) {
@@ -122,25 +113,6 @@
 	gap: var(--space-1) var(--space-4);
 	font-size: var(--font-size-xs);
 	line-height: var(--line-height-tight);
-}
-
-.p-task-card__error {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: var(--space-2) var(--space-3);
-	font-size: var(--font-size-xs);
-	color: var(--color-danger);
-	background-color: var(--color-danger-surface);
-	border-radius: var(--radius-sm);
-}
-
-.p-task-card__action {
-	position: relative;
-	z-index: 1;
-	grid-area: action;
-	justify-self: end;
-	margin-block-start: var(--space-3);
 }
 
 .p-task-card__handle {

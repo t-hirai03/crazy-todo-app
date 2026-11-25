@@ -1,21 +1,16 @@
-import type { TodoKind, TodoStatus } from "../types";
+import type { TodoStatus } from "../types";
 import { isTodoStatus } from "./task-status";
 
-const SEPARATOR = ":";
+const PREFIX = "column:";
 
-export const toCellId = (kind: TodoKind, status: TodoStatus) =>
-	`${kind}${SEPARATOR}${status}`;
+export const toCellId = (status: TodoStatus) => `${PREFIX}${status}`;
 
-export const parseCellId = (
-	id: unknown
-): { kind: TodoKind; status: TodoStatus } | null => {
-	if (typeof id !== "string") {
+export const parseCellId = (id: unknown): TodoStatus | null => {
+	if (typeof id !== "string" || !id.startsWith(PREFIX)) {
 		return null;
 	}
 
-	const [kind, status] = id.split(SEPARATOR);
+	const status = id.slice(PREFIX.length);
 
-	return (kind === "manual" || kind === "rentAppraisal") && isTodoStatus(status)
-		? { kind, status }
-		: null;
+	return isTodoStatus(status) ? status : null;
 };

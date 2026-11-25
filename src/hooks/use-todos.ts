@@ -14,8 +14,9 @@ export const useTodos = (notify: Notify) => {
 	const [loadState, setLoadState] = useState<LoadState>("loading");
 	const [syncError, setSyncError] = useState<string | null>(null);
 	const [today, setToday] = useState("");
-	const [executingIds, setExecutingIds] = useState<string[]>([]);
-	const [executionErrors, setExecutionErrors] = useState<
+	const [appraisingIds, setAppraisingIds] = useState<string[]>([]);
+	const [bulkAppraising, setBulkAppraising] = useState(false);
+	const [appraisalErrors, setAppraisalErrors] = useState<
 		Record<string, string>
 	>({});
 
@@ -132,35 +133,55 @@ export const useTodos = (notify: Notify) => {
 		}
 	};
 
-	const execute = async (todo: TODO) => {
-		setExecutingIds((current) => [...current, todo.id]);
-		setExecutionErrors((current) =>
+	const appraise = async (todo: TODO) => {
+		setAppraisingIds((current) => [...current, todo.id]);
+		setAppraisalErrors((current) =>
 			Object.fromEntries(
 				Object.entries(current).filter(([id]) => id !== todo.id)
 			)
 		);
 
 		try {
-			setTodos(await todoApi.execute(todo.id));
+			setTodos(await todoApi.appraise(todo.id));
 
 			return true;
 		} catch (error) {
-			setExecutionErrors((current) => ({
+			setAppraisalErrors((current) => ({
 				...current,
 				[todo.id]: getErrorMessage(error)
 			}));
 
 			return false;
 		} finally {
-			setExecutingIds((current) => current.filter((id) => id !== todo.id));
+			setAppraisingIds((current) => current.filter((id) => id !== todo.id));
 		}
 	};
 
+	const appraiseAll = async (candidates: TODO[]) => {
+		const targets = candidates.filter(
+			({ completed, id }) => !completed && !appraisingIds.includes(id)
+		);
+		let succeeded = 0;
+		setBulkAppraising(true);
+
+		for (const todo of targets) {
+			if (await appraise(todo)) {
+				succeeded += 1;
+			}
+		}
+
+		setBulkAppraising(false);
+
+		return { failed: targets.length - succeeded, succeeded };
+	};
+
 	return {
+		appraisalErrors,
+		appraise,
+		appraiseAll,
+		appraisingIds,
+		bulkAppraising,
 		create,
-		execute,
-		executingIds,
-		executionErrors,
 		loadState,
 		reload: load,
 		remove,

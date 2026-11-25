@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { useId } from "react";
 import type { ViewFilter } from "../lib/todo-groups";
+import { UPCOMING_DAYS } from "../lib/todo-groups";
 import { Icon } from "./Icon";
 
 type EmptyStateProps = {
@@ -50,7 +52,7 @@ const getContent = ({
 		case "upcoming":
 			return {
 				action: <AddButton onAdd={onAdd} />,
-				text: "期限切れのタスクも、7日以内に期限が来るタスクもありません。",
+				text: `期限切れのタスクも、${String(UPCOMING_DAYS)}日以内に期限が来るタスクもありません。`,
 				title: "期限が近いタスクはありません"
 			};
 		case "rentAppraisal":
@@ -70,9 +72,10 @@ const getContent = ({
 
 export function EmptyState(props: EmptyStateProps) {
 	const { action, text, title } = getContent(props);
+	const titleId = useId();
 
 	return (
-		<section aria-labelledby="empty-state-title" className="p-empty-state">
+		<section aria-labelledby={titleId} className="p-empty-state">
 			<img
 				alt=""
 				className="p-empty-state__image"
@@ -80,7 +83,7 @@ export function EmptyState(props: EmptyStateProps) {
 				src="/illustrations/chihuahua.svg"
 				width="164.971"
 			/>
-			<h2 className="p-empty-state__title" id="empty-state-title">
+			<h2 className="p-empty-state__title" id={titleId}>
 				{title}
 			</h2>
 			<p className="p-empty-state__text">{text}</p>

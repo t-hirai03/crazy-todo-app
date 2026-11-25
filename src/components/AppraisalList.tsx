@@ -2,24 +2,25 @@ import { getProposalLabel } from "../lib/appraisal";
 import { formatDateJa, toLocalDateString } from "../lib/date";
 import { formatYen } from "../lib/format";
 import type { TODO } from "../types";
+import { AppraiseButton } from "./AppraiseButton";
 import { DueLabel } from "./DueLabel";
 import { Icon } from "./Icon";
 
 type AppraisalListProps = {
-	errors: Partial<Record<string, string>>;
-	executingIds: string[];
+	appraisalErrors: Partial<Record<string, string>>;
+	appraisingIds: string[];
 	locked: boolean;
-	onExecute: (todo: TODO) => void;
+	onAppraise: (todo: TODO) => void;
 	onOpen: (todo: TODO) => void;
 	today: string;
 	todos: TODO[];
 };
 
 export function AppraisalList({
-	errors,
-	executingIds,
+	appraisalErrors,
+	appraisingIds,
 	locked,
-	onExecute,
+	onAppraise,
 	onOpen,
 	today,
 	todos
@@ -43,12 +44,12 @@ export function AppraisalList({
 					</thead>
 					<tbody>
 						{todos.map((todo) => {
-							const executing = executingIds.includes(todo.id);
-							const error = errors[todo.id];
+							const appraising = appraisingIds.includes(todo.id);
+							const error = appraisalErrors[todo.id];
 
 							return (
 								<tr
-									aria-busy={executing}
+									aria-busy={appraising}
 									className={todo.completed ? "is-completed" : undefined}
 									key={todo.id}
 								>
@@ -118,26 +119,14 @@ export function AppraisalList({
 												結果を見る
 											</button>
 										) : (
-											<button
+											<AppraiseButton
+												appraising={appraising}
 												className="c-button c-button--outline c-button--small"
-												disabled={executing || locked}
+												disabled={locked}
 												onClick={() => {
-													onExecute(todo);
+													onAppraise(todo);
 												}}
-												type="button"
-											>
-												{executing ? (
-													<>
-														<span aria-hidden="true" className="c-spinner" />
-														査定中…
-													</>
-												) : (
-													<>
-														<Icon name="yen" />
-														査定する
-													</>
-												)}
-											</button>
+											/>
 										)}
 									</td>
 								</tr>

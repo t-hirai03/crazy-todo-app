@@ -10,7 +10,7 @@ import {
 import type { ApiError, TODO } from "../../../../types";
 import { db } from "../../../../utils";
 
-const findExecutableTodo = (todos: TODO[], id: unknown) => {
+const findAppraisableTodo = (todos: TODO[], id: unknown) => {
 	const index = todos.findIndex((item) => item.id === id);
 
 	if (index === -1) {
@@ -55,11 +55,11 @@ export default async function handler(
 
 	try {
 		const now = new Date();
-		const target = findExecutableTodo(await db.get(), req.query.id);
+		const target = findAppraisableTodo(await db.get(), req.query.id);
 		const { appraisal } = await appraiseContract(target.contractId, now);
 
 		const nextTodos = await db.update((todos) => {
-			const { index } = findExecutableTodo(todos, req.query.id);
+			const { index } = findAppraisableTodo(todos, req.query.id);
 
 			return todos.with(index, {
 				...todos[index],

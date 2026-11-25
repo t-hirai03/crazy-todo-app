@@ -10,20 +10,22 @@ import {
 	STATUS_LABELS,
 	STATUS_MODIFIERS
 } from "../lib/task-status";
+import { TITLE_MAX_LENGTH } from "../lib/todo-rules";
 import type { TODO, TodoContract, TodoStatus, UpdateTODO } from "../types";
 import { AppraisalDetails, AppraisalSummary } from "./AppraisalResult";
+import { AppraiseButton } from "./AppraiseButton";
 import { DatePicker } from "./DatePicker";
 import { DueLabel } from "./DueLabel";
 import { Icon } from "./Icon";
 
 type TaskPanelProps = {
-	error: string | undefined;
-	executing: boolean;
+	appraisalError: string | undefined;
+	appraising: boolean;
+	onAppraise: (todo: TODO) => void;
 	onChangeStatus: (todo: TODO, status: TodoStatus) => void;
 	onClose: () => void;
 	onCopy: (text: string) => void;
 	onDelete: (todo: TODO) => void;
-	onExecute: (todo: TODO) => void;
 	onSave: (id: string, patch: UpdateTODO) => Promise<boolean>;
 	today: string;
 	todo: TODO;
@@ -89,7 +91,11 @@ function EditForm({
 	const [title, setTitle] = useState(todo.title);
 	const [dueDate, setDueDate] = useState(todo.dueDate);
 	const [content, setContent] = useState(todo.content);
-	const ids = { content: useId(), due: useId(), title: useId() };
+	const ids = {
+		content: useId(),
+		due: useId(),
+		title: useId()
+	};
 
 	const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -115,7 +121,7 @@ function EditForm({
 					autoFocus
 					className="c-input"
 					id={ids.title}
-					maxLength={100}
+					maxLength={TITLE_MAX_LENGTH}
 					onChange={(event) => {
 						setTitle(event.target.value);
 					}}
@@ -205,11 +211,11 @@ function ViewBody({ onCopy, todo }: Pick<TaskPanelProps, "onCopy" | "todo">) {
 
 export function TaskPanel(props: TaskPanelProps) {
 	const {
-		error,
-		executing,
+		appraisalError,
+		appraising,
 		onClose,
 		onDelete,
-		onExecute,
+		onAppraise,
 		onSave,
 		today,
 		todo
@@ -305,34 +311,21 @@ export function TaskPanel(props: TaskPanelProps) {
 
 		return (
 			<>
-				{error === undefined ? (
+				{appraisalError === undefined ? (
 					<span />
 				) : (
 					<p className="p-detail-panel__error" role="alert">
 						<Icon name="alert" />
-						{error}
+						{appraisalError}
 					</p>
 				)}
-				<button
+				<AppraiseButton
+					appraising={appraising}
 					className="c-button c-button--action"
-					disabled={executing}
 					onClick={() => {
-						onExecute(todo);
+						onAppraise(todo);
 					}}
-					type="button"
-				>
-					{executing ? (
-						<>
-							<span aria-hidden="true" className="c-spinner" />
-							査定中…
-						</>
-					) : (
-						<>
-							<Icon name="yen" />
-							査定する
-						</>
-					)}
-				</button>
+				/>
 			</>
 		);
 	})();

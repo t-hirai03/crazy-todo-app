@@ -3,7 +3,7 @@ const pad = (value: number) => String(value).padStart(2, "0");
 export const toDateString = (date: Date) =>
 	`${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-const parseDateString = (dateString: string) => {
+export const parseDateString = (dateString: string) => {
 	const [year, month, day] = dateString.split("-").map(Number);
 
 	return new Date(year, month - 1, day);

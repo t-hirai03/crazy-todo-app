@@ -3,7 +3,7 @@ import { addDays } from "./date";
 
 export type ViewFilter = "all" | "rentAppraisal" | "upcoming";
 
-const UPCOMING_DAYS = 7;
+export const UPCOMING_DAYS = 7;
 
 const compareByDue = (a: TODO, b: TODO) => {
 	if (a.dueDate === b.dueDate) {

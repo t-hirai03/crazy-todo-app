@@ -23,12 +23,11 @@
 @use "object/project/page-title";
 @use "object/project/kanban";
 @use "object/project/task-card";
-@use "object/project/task-meta";
 @use "object/project/detail-panel";
 @use "object/project/quick-add";
 @use "object/project/appraisal";
 @use "object/project/appraisal-list";
-@use "object/project/empty";
+@use "object/project/load-status";
 @use "object/project/empty-state";
 
 @use "object/utility/visually-hidden";

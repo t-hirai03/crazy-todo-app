@@ -1,20 +1,14 @@
-import { addDays, addMonths, toDateString } from "./date";
+import { addDays, addMonths, parseDateString } from "./date";
 
 export type CalendarDay = { date: string; inMonth: boolean };
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
-const toDate = (dateString: string) => {
-	const [year, month, day] = dateString.split("-").map(Number);
-
-	return new Date(year, month - 1, day);
-};
-
 export const toMonthStart = (dateString: string) =>
 	`${dateString.slice(0, 7)}-01`;
 
 export const buildMonthGrid = (monthStart: string): CalendarDay[][] => {
-	const first = toDate(monthStart);
+	const first = parseDateString(monthStart);
 	const gridStart = addDays(monthStart, -first.getDay());
 	const nextMonth = addMonths(monthStart, 1);
 	const weeks: CalendarDay[][] = [];
@@ -37,18 +31,18 @@ export const buildMonthGrid = (monthStart: string): CalendarDay[][] => {
 };
 
 export const formatMonthLabel = (monthStart: string) => {
-	const date = toDate(monthStart);
+	const date = parseDateString(monthStart);
 
 	return `${String(date.getFullYear())}年${String(date.getMonth() + 1)}月`;
 };
 
 export const formatDateWithWeekday = (dateString: string) => {
-	const date = toDate(dateString);
+	const date = parseDateString(dateString);
 
 	return `${String(date.getFullYear())}年${String(date.getMonth() + 1)}月${String(date.getDate())}日（${WEEKDAYS[date.getDay()]}）`;
 };
 
-export const getWeekday = (dateString: string) => toDate(dateString).getDay();
+const getWeekday = (dateString: string) => parseDateString(dateString).getDay();
 
 export const WEEKDAY_LABELS = WEEKDAYS;
 
@@ -57,5 +51,3 @@ export const startOfWeek = (dateString: string) =>
 
 export const endOfWeek = (dateString: string) =>
 	addDays(dateString, 6 - getWeekday(dateString));
-
-export const todayString = () => toDateString(new Date());

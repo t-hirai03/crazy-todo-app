@@ -54,16 +54,6 @@
 	}
 }
 
-.c-button--ghost {
-	color: var(--color-text-muted);
-	background-color: transparent;
-	border-color: transparent;
-
-	&:hover:not(:disabled) {
-		color: var(--color-text);
-	}
-}
-
 .c-button--small {
 	padding-inline: var(--space-3);
 	font-size: var(--font-size-xs);

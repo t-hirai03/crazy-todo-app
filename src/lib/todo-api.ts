@@ -1,6 +1,6 @@
 import type { ApiError, NewTODO, TODO, UpdateTODO } from "../types";
 
-export class ApiRequestError extends Error {}
+class ApiRequestError extends Error {}
 
 const send = async (input: string, method = "GET", body?: unknown) => {
 	const response = await fetch(input, {
@@ -29,9 +29,9 @@ const sendForList = async (input: string, method?: string, body?: unknown) =>
 	(await (await send(input, method, body)).json()) as TODO[];
 
 export const todoApi = {
+	appraise: (id: string) =>
+		sendForList(`/api/todos/${encodeURIComponent(id)}/appraise`, "POST"),
 	create: (input: NewTODO) => sendForList("/api/todos", "POST", input),
-	execute: (id: string) =>
-		sendForList(`/api/todos/${encodeURIComponent(id)}/execute`, "POST"),
 	list: () => sendForList("/api/todos"),
 	remove: async (id: string) => {
 		await send(`/api/todos/${encodeURIComponent(id)}`, "DELETE");

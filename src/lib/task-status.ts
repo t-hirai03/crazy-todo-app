@@ -1,5 +1,5 @@
 import type { TODO, TodoStatus } from "../types";
-import type { IconName } from "./kind-meta";
+import type { IconName } from "./icon-name";
 
 export const TODO_STATUSES: TodoStatus[] = ["todo", "inProgress", "done"];
 
@@ -26,15 +26,3 @@ export const isTodoStatus = (value: unknown): value is TodoStatus =>
 
 export const getEditableStatuses = (todo: TODO): TodoStatus[] =>
 	todo.kind === "manual" ? TODO_STATUSES : [];
-
-export const canDropTo = (todo: TODO, status: TodoStatus) => {
-	if (todo.status === status) {
-		return false;
-	}
-
-	if (todo.kind === "rentAppraisal") {
-		return status === "done" && !todo.completed;
-	}
-
-	return true;
-};

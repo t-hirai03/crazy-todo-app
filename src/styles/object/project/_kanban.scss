@@ -24,10 +24,6 @@
 		border-style: dashed;
 	}
 
-	&.is-blocked {
-		opacity: 0.45;
-	}
-
 	@include breakpoint.app-shell {
 		min-block-size: 0;
 	}

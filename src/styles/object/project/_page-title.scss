@@ -6,13 +6,6 @@
 	gap: var(--space-3) var(--space-5);
 }
 
-.p-page-title__text {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: var(--space-1) var(--space-4);
-}
-
 .p-page-title__heading {
 	font-size: var(--font-size-xl);
 	font-weight: 500;

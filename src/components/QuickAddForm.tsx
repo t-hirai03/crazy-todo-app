@@ -1,5 +1,6 @@
 import type { SubmitEvent } from "react";
 import { useId, useRef, useState } from "react";
+import { TITLE_MAX_LENGTH } from "../lib/todo-rules";
 import type { NewTODO } from "../types";
 import { DatePicker } from "./DatePicker";
 
@@ -14,7 +15,10 @@ export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 	const [dueDate, setDueDate] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const titleRef = useRef<HTMLInputElement>(null);
-	const ids = { due: useId(), title: useId() };
+	const ids = {
+		due: useId(),
+		title: useId()
+	};
 
 	const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -61,7 +65,7 @@ export function QuickAddForm({ onCancel, onCreate, today }: QuickAddFormProps) {
 					autoFocus
 					className="c-input"
 					id={ids.title}
-					maxLength={100}
+					maxLength={TITLE_MAX_LENGTH}
 					onChange={(event) => {
 						setTitle(event.target.value);
 					}}
