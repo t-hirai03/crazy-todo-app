@@ -27,11 +27,16 @@ export type Appraisal = {
 	proposedRent: number;
 };
 
+export type TodoContract = Pick<
+	RenewalContract,
+	"contractEndDate" | "currentRent" | "id" | "ownerName"
+>;
+
 export type TODO = {
 	appraisal: Appraisal | null;
 	completed: boolean;
 	content: string;
-	contractId: string | null;
+	contract: TodoContract | null;
 	createdAt: string;
 	dueDate: string | null;
 	id: string;

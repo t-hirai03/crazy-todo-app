@@ -4,7 +4,7 @@ export const buildTodo = (overrides: Partial<TODO> = {}): TODO => ({
 	appraisal: null,
 	completed: false,
 	content: "",
-	contractId: null,
+	contract: null,
 	createdAt: "2026-11-01T00:00:00.000Z",
 	dueDate: null,
 	id: "todo-1",

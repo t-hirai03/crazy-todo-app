@@ -124,7 +124,7 @@ const validateManualUpdate = (
 			};
 };
 
-export type UpdateValidation = Validation<UpdateTODO> & {
+type UpdateValidation = Validation<UpdateTODO> & {
 	status?: 400 | 409;
 };
 
@@ -171,7 +171,7 @@ export const createManualTodo = (input: NewTODO, now: Date): TODO => {
 		appraisal: null,
 		completed: false,
 		content: input.content,
-		contractId: null,
+		contract: null,
 		createdAt: timestamp,
 		dueDate: input.dueDate ?? null,
 		id: crypto.randomUUID(),

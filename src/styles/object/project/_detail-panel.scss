@@ -118,11 +118,7 @@
 	line-height: var(--line-height-body);
 	color: var(--color-text-body);
 	overflow-wrap: anywhere;
-
-	strong {
-		font-weight: 700;
-		color: var(--color-text);
-	}
+	white-space: pre-line;
 }
 
 .p-detail-panel__facts {

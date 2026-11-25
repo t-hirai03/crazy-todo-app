@@ -16,19 +16,11 @@ describe("normalizeStoredTodos", () => {
 				...base,
 				appraisal: null,
 				completed: true,
-				contractId: null,
+				contract: null,
 				dueDate: null,
 				kind: "manual",
 				status: "done"
 			}
 		]);
-	});
-
-	it("廃止したオーナー承諾のタスクは読み込まない", () => {
-		expect(
-			normalizeStoredTodos([
-				{ ...base, completed: false, kind: "ownerApproval" }
-			])
-		).toEqual([]);
 	});
 });

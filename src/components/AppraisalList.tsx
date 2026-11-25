@@ -1,7 +1,6 @@
 import { getProposalLabel } from "../lib/appraisal";
-import { toLocalDateString } from "../lib/date";
+import { formatDateJa, toLocalDateString } from "../lib/date";
 import { formatYen } from "../lib/format";
-import { getFacts } from "../lib/todo-text";
 import type { TODO } from "../types";
 import { DueLabel } from "./DueLabel";
 import { Icon } from "./Icon";
@@ -44,7 +43,6 @@ export function AppraisalList({
 					</thead>
 					<tbody>
 						{todos.map((todo) => {
-							const facts = getFacts(todo.content);
 							const executing = executingIds.includes(todo.id);
 							const error = errors[todo.id];
 
@@ -78,9 +76,15 @@ export function AppraisalList({
 											</p>
 										)}
 									</th>
-									<td>{facts["満了日"] ?? "—"}</td>
+									<td>
+										{todo.contract === null
+											? "—"
+											: formatDateJa(todo.contract.contractEndDate)}
+									</td>
 									<td className="p-appraisal-list__number">
-										{facts["家賃"] ?? "—"}
+										{todo.contract === null
+											? "—"
+											: formatYen(todo.contract.currentRent)}
 									</td>
 									<td>
 										<DueLabel

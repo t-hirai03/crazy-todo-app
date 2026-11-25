@@ -1,6 +1,7 @@
 import type { SubmitEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
-import { formatSlashDate, toDateString, toLocalDateString } from "../lib/date";
+import { formatDateJa, formatSlashDate, toLocalDateString } from "../lib/date";
+import { formatYen } from "../lib/format";
 import { KIND_META } from "../lib/kind-meta";
 import {
 	getEditableStatuses,
@@ -9,8 +10,7 @@ import {
 	STATUS_LABELS,
 	STATUS_MODIFIERS
 } from "../lib/task-status";
-import { toContentLines } from "../lib/todo-text";
-import type { TODO, TodoStatus, UpdateTODO } from "../types";
+import type { TODO, TodoContract, TodoStatus, UpdateTODO } from "../types";
 import { AppraisalDetails, AppraisalSummary } from "./AppraisalResult";
 import { DatePicker } from "./DatePicker";
 import { DueLabel } from "./DueLabel";
@@ -30,20 +30,7 @@ type TaskPanelProps = {
 };
 
 function ContentBody({ content }: { content: string }) {
-	return (
-		<div className="p-detail-panel__content">
-			{toContentLines(content).map((line, index) =>
-				line.type === "labeled" ? (
-					<p key={index}>
-						<strong>{line.label}</strong>
-						{line.text}
-					</p>
-				) : (
-					<p key={index}>{line.text === "" ? " " : line.text}</p>
-				)
-			)}
-		</div>
-	);
+	return <p className="p-detail-panel__content">{content}</p>;
 }
 
 function StatusField({
@@ -165,11 +152,12 @@ function EditForm({
 	);
 }
 
-function ContractFacts({ content }: { content: string }) {
-	const facts = toContentLines(content).filter(
-		(line): line is Extract<typeof line, { type: "labeled" }> =>
-			line.type === "labeled"
-	);
+function ContractFacts({ contract }: { contract: TodoContract }) {
+	const facts = [
+		{ label: "満了日", value: formatDateJa(contract.contractEndDate) },
+		{ label: "家賃", value: formatYen(contract.currentRent) },
+		{ label: "オーナー", value: `${contract.ownerName} 様` }
+	];
 
 	return (
 		<section className="p-appraisal__section">
@@ -177,8 +165,8 @@ function ContractFacts({ content }: { content: string }) {
 			<dl className="p-detail-panel__facts">
 				{facts.map((fact) => (
 					<div className="p-detail-panel__fact" key={fact.label}>
-						<dt>{fact.label.replace("：", "")}</dt>
-						<dd>{fact.text}</dd>
+						<dt>{fact.label}</dt>
+						<dd>{fact.value}</dd>
 					</div>
 				))}
 			</dl>
@@ -197,9 +185,12 @@ function ViewBody({ onCopy, todo }: Pick<TaskPanelProps, "onCopy" | "todo">) {
 		);
 	}
 
+	const facts =
+		todo.contract === null ? null : <ContractFacts contract={todo.contract} />;
+
 	return todo.appraisal === null ? (
 		<>
-			<ContractFacts content={todo.content} />
+			{facts}
 			<p className="p-detail-panel__placeholder">
 				まだ査定していません。「査定する」を押すと、近隣の成約事例から家賃を算出し、オーナー向けの提案文まで作ります。
 			</p>
@@ -207,7 +198,7 @@ function ViewBody({ onCopy, todo }: Pick<TaskPanelProps, "onCopy" | "todo">) {
 	) : (
 		<>
 			<AppraisalDetails appraisal={todo.appraisal} onCopy={onCopy} />
-			<ContractFacts content={todo.content} />
+			{facts}
 		</>
 	);
 }
@@ -383,7 +374,7 @@ export function TaskPanel(props: TaskPanelProps) {
 						today={today}
 					/>
 					<span className="p-detail-panel__created">
-						{`作成日 ${formatSlashDate(toDateString(new Date(todo.createdAt)))}`}
+						{`作成日 ${formatSlashDate(toLocalDateString(todo.createdAt))}`}
 					</span>
 				</div>
 				{todo.appraisal === null || editing ? null : (

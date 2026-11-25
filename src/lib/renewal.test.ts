@@ -14,7 +14,12 @@ describe("planRentAppraisalTodos", () => {
 
 		expect(todo).toMatchObject({
 			completed: false,
-			contractId: "c-1",
+			contract: {
+				contractEndDate: "2027-03-31",
+				currentRent: 100000,
+				id: "c-1",
+				ownerName: "山田 太郎"
+			},
 			dueDate: "2026-12-31",
 			kind: "rentAppraisal",
 			title: "テストマンション 101号室"
@@ -22,14 +27,22 @@ describe("planRentAppraisalTodos", () => {
 	});
 
 	it("すでに家賃査定TODOがある契約には、もう一度作らない", () => {
-		const existing = buildTodo({ contractId: "c-1", kind: "rentAppraisal" });
+		const existing = buildTodo({
+			contract: {
+				contractEndDate: "2027-03-31",
+				currentRent: 100000,
+				id: "c-1",
+				ownerName: "山田 太郎"
+			},
+			kind: "rentAppraisal"
+		});
 
 		expect(
 			planRentAppraisalTodos(
 				[existing],
 				[buildContract({ id: "c-1" }), buildContract({ id: "c-2" })],
 				now
-			).map(({ contractId }) => contractId)
+			).map(({ contract }) => contract?.id)
 		).toEqual(["c-2"]);
 	});
 });

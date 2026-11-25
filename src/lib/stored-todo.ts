@@ -7,13 +7,11 @@ export type StoredTodo = Pick<
 	Partial<Omit<TODO, "kind">> & { kind?: string };
 
 export const normalizeStoredTodos = (stored: StoredTodo[]): TODO[] =>
-	stored
-		.filter(({ kind }) => kind !== "ownerApproval")
-		.map((todo) => ({
-			...todo,
-			appraisal: todo.appraisal ?? null,
-			contractId: todo.contractId ?? null,
-			dueDate: todo.dueDate ?? null,
-			kind: todo.kind === "rentAppraisal" ? "rentAppraisal" : "manual",
-			status: todo.status ?? (todo.completed ? "done" : "todo")
-		}));
+	stored.map((todo) => ({
+		...todo,
+		appraisal: todo.appraisal ?? null,
+		contract: todo.contract ?? null,
+		dueDate: todo.dueDate ?? null,
+		kind: todo.kind === "rentAppraisal" ? "rentAppraisal" : "manual",
+		status: todo.status ?? (todo.completed ? "done" : "todo")
+	}));

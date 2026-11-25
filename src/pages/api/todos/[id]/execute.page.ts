@@ -19,7 +19,7 @@ const findExecutableTodo = (todos: TODO[], id: unknown) => {
 
 	const todo = todos[index];
 
-	if (todo.kind !== "rentAppraisal" || todo.contractId === null) {
+	if (todo.kind !== "rentAppraisal" || todo.contract === null) {
 		throw new HttpError(409, "このTODOは実行できません");
 	}
 
@@ -27,7 +27,7 @@ const findExecutableTodo = (todos: TODO[], id: unknown) => {
 		throw new HttpError(409, "この家賃査定はすでに完了しています");
 	}
 
-	return { contractId: todo.contractId, index };
+	return { contractId: todo.contract.id, index };
 };
 
 const appraiseContract = async (contractId: string, now: Date) => {

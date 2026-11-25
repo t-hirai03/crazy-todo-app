@@ -1,14 +1,10 @@
 import type { RenewalContract, TODO } from "../types";
-import { addMonths, formatDateJa } from "./date";
-import { formatYen } from "./format";
+import { addMonths } from "./date";
 
 export const RENEWAL_LOOKAHEAD_MONTHS = 4;
 const APPRAISAL_DUE_MONTHS_BEFORE_END = 3;
 
-const roomLabel = (contract: RenewalContract) =>
-	`${contract.propertyName} ${contract.roomNumber}号室`;
-
-export const createRentAppraisalTodo = (
+const createRentAppraisalTodo = (
 	contract: RenewalContract,
 	now: Date
 ): TODO => {
@@ -17,12 +13,13 @@ export const createRentAppraisalTodo = (
 	return {
 		appraisal: null,
 		completed: false,
-		content: [
-			`満了日：${formatDateJa(contract.contractEndDate)}`,
-			`家賃：${formatYen(contract.currentRent)}`,
-			`オーナー：${contract.ownerName} 様`
-		].join("\n"),
-		contractId: contract.id,
+		content: "",
+		contract: {
+			contractEndDate: contract.contractEndDate,
+			currentRent: contract.currentRent,
+			id: contract.id,
+			ownerName: contract.ownerName
+		},
 		createdAt: timestamp,
 		dueDate: addMonths(
 			contract.contractEndDate,
@@ -31,7 +28,7 @@ export const createRentAppraisalTodo = (
 		id: crypto.randomUUID(),
 		kind: "rentAppraisal",
 		status: "todo",
-		title: roomLabel(contract),
+		title: `${contract.propertyName} ${contract.roomNumber}号室`,
 		updatedAt: timestamp
 	};
 };
@@ -41,11 +38,7 @@ export const planRentAppraisalTodos = (
 	contracts: RenewalContract[],
 	now: Date
 ) => {
-	const tracked = new Set(
-		todos
-			.filter(({ kind }) => kind === "rentAppraisal")
-			.map(({ contractId }) => contractId)
-	);
+	const tracked = new Set(todos.map(({ contract }) => contract?.id));
 
 	return contracts
 		.filter(({ id }) => !tracked.has(id))
