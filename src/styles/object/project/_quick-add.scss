@@ -1,0 +1,16 @@
+.p-quick-add {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding: var(--space-4);
+	margin-block-end: var(--space-3);
+	background-color: var(--color-surface);
+	border: 2px solid var(--color-focus);
+	border-radius: var(--radius-lg);
+}
+
+.p-quick-add__actions {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-2);
+}

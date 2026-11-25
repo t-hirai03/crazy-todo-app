@@ -1,0 +1,153 @@
+import { useEffect, useState } from "react";
+import { toDateString } from "../lib/date";
+import { STATUS_LABELS } from "../lib/task-status";
+import { getErrorMessage, todoApi } from "../lib/todo-api";
+import type { NewTODO, TODO, TodoStatus, UpdateTODO } from "../types";
+import type { Notify } from "./use-toast";
+
+export const UNDO_DELAY_MS = 5000;
+
+type LoadState = "error" | "loading" | "ready";
+
+export const useTodos = (notify: Notify) => {
+	const [todos, setTodos] = useState<TODO[]>([]);
+	const [loadState, setLoadState] = useState<LoadState>("loading");
+	const [syncError, setSyncError] = useState<string | null>(null);
+	const [today, setToday] = useState("");
+	const [executingIds, setExecutingIds] = useState<string[]>([]);
+	const [executionErrors, setExecutionErrors] = useState<
+		Record<string, string>
+	>({});
+
+	const load = async () => {
+		setToday(toDateString(new Date()));
+
+		try {
+			setTodos(await todoApi.sync());
+			setSyncError(null);
+			setLoadState("ready");
+		} catch (syncFailure) {
+			setSyncError(getErrorMessage(syncFailure));
+
+			try {
+				setTodos(await todoApi.list());
+				setLoadState("ready");
+			} catch {
+				setLoadState("error");
+			}
+		}
+	};
+
+	useEffect(() => {
+		(async () => {
+			await load();
+		})();
+	}, []);
+
+	const create = async (input: NewTODO) => {
+		try {
+			setTodos(await todoApi.create(input));
+
+			return true;
+		} catch (error) {
+			notify(getErrorMessage(error), { tone: "error" });
+
+			return false;
+		}
+	};
+
+	const update = async (id: string, patch: UpdateTODO) => {
+		try {
+			setTodos(await todoApi.update(id, patch));
+
+			return true;
+		} catch (error) {
+			notify(getErrorMessage(error), { tone: "error" });
+
+			return false;
+		}
+	};
+
+	const setStatus = async (todo: TODO, status: TodoStatus, withUndo = true) => {
+		const applyLocal = (next: TodoStatus) => {
+			setTodos((current) =>
+				current.map((item) =>
+					item.id === todo.id
+						? { ...item, completed: next === "done", status: next }
+						: item
+				)
+			);
+		};
+
+		applyLocal(status);
+
+		try {
+			setTodos(await todoApi.update(todo.id, { status }));
+		} catch (error) {
+			applyLocal(todo.status);
+			notify(getErrorMessage(error), { tone: "error" });
+
+			return;
+		}
+
+		if (withUndo) {
+			notify(`「${todo.title}」を${STATUS_LABELS[status]}に移しました`, {
+				action: {
+					label: "元に戻す",
+					onAction: () => {
+						void setStatus({ ...todo, status }, todo.status, false);
+					}
+				}
+			});
+		}
+	};
+
+	const remove = async (todo: TODO) => {
+		try {
+			await todoApi.remove(todo.id);
+			setTodos((current) => current.filter(({ id }) => id !== todo.id));
+			notify(`「${todo.title}」を削除しました`);
+		} catch (error) {
+			notify(getErrorMessage(error), { tone: "error" });
+		}
+	};
+
+	const execute = async (todo: TODO) => {
+		setExecutingIds((current) => [...current, todo.id]);
+		setExecutionErrors((current) =>
+			Object.fromEntries(
+				Object.entries(current).filter(([id]) => id !== todo.id)
+			)
+		);
+
+		try {
+			setTodos(await todoApi.execute(todo.id));
+
+			return true;
+		} catch (error) {
+			setExecutionErrors((current) => ({
+				...current,
+				[todo.id]: getErrorMessage(error)
+			}));
+
+			return false;
+		} finally {
+			setExecutingIds((current) => current.filter((id) => id !== todo.id));
+		}
+	};
+
+	return {
+		create,
+		execute,
+		executingIds,
+		executionErrors,
+		loadState,
+		reload: load,
+		remove,
+		setStatus,
+		syncError,
+		today,
+		todos,
+		update
+	};
+};

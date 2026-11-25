@@ -1,0 +1,192 @@
+@use "../../foundation/breakpoint";
+@use "../../foundation/scrollbar";
+
+.p-detail-panel {
+	position: fixed;
+	inset-block: 0;
+	inset-inline-end: 0;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	inline-size: min(100%, 40rem);
+	color: var(--color-text);
+	background-color: var(--color-surface);
+	border-inline-start: 1px solid var(--color-border);
+	box-shadow: var(--shadow-dialog);
+	animation: p-detail-panel-in var(--duration-normal) ease-out;
+
+	@include breakpoint.compact {
+		overflow-y: auto;
+	}
+}
+
+.p-detail-panel__header {
+	display: flex;
+	flex-shrink: 0;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-5);
+	border-block-end: 1px solid var(--color-border);
+}
+
+.p-detail-panel__title-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+
+.p-detail-panel__title {
+	font-size: var(--font-size-lg);
+	font-weight: 700;
+	line-height: var(--line-height-tight);
+	overflow-wrap: anywhere;
+
+	// 開いたときに見出しへフォーカスを移すが、操作できる要素ではないので枠は出さない
+	&:focus,
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+.p-detail-panel__close {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	inline-size: var(--tap-target);
+	block-size: var(--tap-target);
+	margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+	font-size: 1.25rem;
+	color: var(--color-text-muted);
+	border-radius: var(--radius-full);
+
+	&:hover {
+		color: var(--color-text);
+		background-color: var(--color-surface-selected);
+	}
+}
+
+.p-detail-panel__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2) var(--space-4);
+}
+
+.p-detail-panel__status {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--font-size-sm);
+	font-weight: 600;
+}
+
+.p-detail-panel__select {
+	min-block-size: 2.25rem;
+	padding: 0 var(--space-3);
+	font-size: var(--font-size-sm);
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-sm);
+}
+
+.p-detail-panel__created {
+	font-size: var(--font-size-xs);
+	color: var(--color-text-muted);
+}
+
+.p-detail-panel__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--space-5);
+	min-block-size: 0;
+	padding: var(--space-5);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+
+	@include scrollbar.thin;
+
+	@include breakpoint.compact {
+		flex: none;
+		overflow: visible;
+	}
+}
+
+.p-detail-panel__content {
+	font-size: var(--font-size-md);
+	line-height: var(--line-height-body);
+	color: var(--color-text-body);
+	overflow-wrap: anywhere;
+
+	strong {
+		font-weight: 700;
+		color: var(--color-text);
+	}
+}
+
+.p-detail-panel__facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: var(--space-2) var(--space-5);
+	padding: var(--space-3) var(--space-4);
+	font-size: var(--font-size-sm);
+	background-color: var(--color-surface-panel);
+	border-radius: var(--radius-md);
+}
+
+.p-detail-panel__fact {
+	display: contents;
+
+	dt {
+		color: var(--color-text-muted);
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 600;
+	}
+}
+
+.p-detail-panel__placeholder {
+	padding: var(--space-4);
+	font-size: var(--font-size-sm);
+	color: var(--color-text-body);
+	background-color: var(--color-surface-panel);
+	border-radius: var(--radius-md);
+}
+
+.p-detail-panel__form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.p-detail-panel__footer {
+	display: flex;
+	flex-shrink: 0;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-5);
+	background-color: var(--color-surface);
+	border-block-start: 1px solid var(--color-border);
+}
+
+.p-detail-panel__error {
+	display: flex;
+	flex: 1 1 12rem;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--font-size-sm);
+	font-weight: 600;
+	color: var(--color-danger);
+}
+
+@keyframes p-detail-panel-in {
+	from {
+		transform: translateX(2rem);
+		opacity: 0;
+	}
+}

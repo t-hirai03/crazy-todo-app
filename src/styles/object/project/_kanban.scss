@@ -1,0 +1,97 @@
+@use "../../foundation/breakpoint";
+@use "../../foundation/scrollbar";
+
+.p-kanban-cell {
+	--p-kanban-cell-color: var(--color-text-muted);
+
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	min-inline-size: 0;
+	padding: var(--space-4) var(--space-3) var(--space-3);
+	background-color: var(--color-surface-panel);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-panel);
+	transition:
+		background-color var(--duration-fast),
+		border-color var(--duration-fast),
+		opacity var(--duration-fast);
+
+	&.is-over {
+		background-color: var(--color-brand-surface);
+		border-color: var(--color-brand-text);
+		border-style: dashed;
+	}
+
+	&.is-blocked {
+		opacity: 0.45;
+	}
+
+	@include breakpoint.app-shell {
+		min-block-size: 0;
+	}
+}
+
+.p-kanban-cell--in-progress {
+	--p-kanban-cell-color: var(--color-status-in-progress);
+}
+
+.p-kanban-cell--done {
+	--p-kanban-cell-color: var(--color-status-completed);
+}
+
+.p-kanban-cell__heading {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--space-2);
+	padding-inline: var(--space-2);
+	font-size: var(--font-size-md);
+	font-weight: 700;
+	color: var(--p-kanban-cell-color);
+}
+
+.p-kanban-cell__count {
+	font-size: var(--font-size-sm);
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text-muted);
+}
+
+// 枠いっぱいでスクロールさせると、カードのフォーカス枠が端で切れるため内側に余白を取る
+.p-kanban-cell__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 6rem;
+	padding: 4px;
+	margin: -4px;
+
+	@include breakpoint.app-shell {
+		min-block-size: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		@include scrollbar.thin;
+	}
+}
+
+.p-kanban-cell__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.p-kanban-cell__placeholder {
+	display: grid;
+	flex: 1;
+	place-items: center;
+	min-block-size: 4rem;
+	padding: var(--space-4);
+	font-size: var(--font-size-xs);
+	color: var(--color-text-muted);
+	text-align: center;
+	border: 1px dashed var(--color-border-strong);
+	border-radius: var(--radius-md);
+}

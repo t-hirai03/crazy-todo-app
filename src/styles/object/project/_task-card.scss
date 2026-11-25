@@ -1,0 +1,172 @@
+.p-task-card {
+	position: relative;
+	display: grid;
+	grid-template-areas:
+		"check body handle"
+		". action .";
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	column-gap: var(--space-2);
+	align-items: start;
+	padding: var(--space-3) var(--space-3) var(--space-3) var(--space-1);
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-lg);
+	transition:
+		background-color var(--duration-fast),
+		border-color var(--duration-fast);
+
+	&:hover {
+		border-color: var(--color-text-muted);
+	}
+
+	&.is-completed {
+		background-color: transparent;
+	}
+
+	&.is-draggable {
+		cursor: grab;
+		touch-action: none;
+	}
+
+	&.is-dragging {
+		opacity: 0.35;
+	}
+
+	&.is-overlay {
+		cursor: grabbing;
+		box-shadow: var(--shadow-dialog);
+		transform: rotate(2deg);
+	}
+
+	&:has(.p-task-card__select:focus-visible) {
+		outline: 3px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+}
+
+.p-task-card__check {
+	position: relative;
+	grid-area: check;
+	z-index: 1;
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	inline-size: var(--tap-target);
+	block-size: var(--tap-target);
+	margin-block: calc(var(--space-2) * -1);
+	cursor: pointer;
+	border-radius: var(--radius-full);
+
+	&:hover:not(:has(:disabled)) {
+		background-color: var(--color-surface-panel);
+	}
+
+	&:has(:disabled) {
+		cursor: not-allowed;
+	}
+
+	&:has(:focus-visible) {
+		outline: 3px solid var(--color-focus);
+	}
+}
+
+.p-task-card__body {
+	display: flex;
+	grid-area: body;
+	flex-direction: column;
+	gap: var(--space-2);
+	min-inline-size: 0;
+}
+
+.p-task-card__title {
+	font-size: var(--font-size-md);
+	font-weight: 600;
+	line-height: var(--line-height-tight);
+}
+
+.p-task-card__select {
+	text-align: start;
+	overflow-wrap: anywhere;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	&:focus-visible {
+		outline: none;
+	}
+
+	.is-completed & {
+		color: var(--color-text-muted);
+		text-decoration: line-through;
+	}
+}
+
+.p-task-card__summary {
+	display: -webkit-box;
+	overflow: hidden;
+	font-size: var(--font-size-sm);
+	line-height: var(--line-height);
+	color: var(--color-text-body);
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.p-task-card__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-1) var(--space-4);
+	font-size: var(--font-size-xs);
+	line-height: var(--line-height-tight);
+}
+
+.p-task-card__error {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-3);
+	font-size: var(--font-size-xs);
+	color: var(--color-danger);
+	background-color: var(--color-danger-surface);
+	border-radius: var(--radius-sm);
+}
+
+.p-task-card__action {
+	position: relative;
+	z-index: 1;
+	grid-area: action;
+	justify-self: end;
+	margin-block-start: var(--space-3);
+}
+
+.p-task-card__handle {
+	position: relative;
+	z-index: 1;
+	grid-area: handle;
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	inline-size: 1.75rem;
+	block-size: var(--tap-target);
+	margin-block: calc(var(--space-2) * -1);
+	margin-inline-end: calc(var(--space-2) * -1);
+	color: var(--color-border-strong);
+	cursor: grab;
+	border-radius: var(--radius-sm);
+	transition: color var(--duration-fast);
+
+	.p-task-card:hover &,
+	.p-task-card:focus-within &,
+	&:focus-visible {
+		color: var(--color-text-muted);
+	}
+
+	&:hover {
+		color: var(--color-text);
+		background-color: var(--color-surface-panel);
+	}
+}
