@@ -1,0 +1,15 @@
+@use "../foundation/breakpoint";
+
+.l-board {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	gap: var(--space-section);
+	align-items: start;
+
+	@include breakpoint.app-shell {
+		flex: 1;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		align-items: stretch;
+		min-block-size: 0;
+	}
+}

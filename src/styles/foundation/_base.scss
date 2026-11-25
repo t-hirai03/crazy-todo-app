@@ -1,0 +1,23 @@
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	min-block-size: 100dvh;
+	font-family: var(--font-family);
+	font-size: var(--font-size-md);
+	line-height: var(--line-height);
+	color: var(--color-text);
+	background-color: var(--color-bg);
+	-webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+::selection {
+	background-color: var(--color-brand-surface);
+}

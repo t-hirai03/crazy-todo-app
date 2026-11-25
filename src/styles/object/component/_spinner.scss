@@ -1,0 +1,22 @@
+.c-spinner {
+	display: inline-block;
+	flex-shrink: 0;
+	inline-size: 1em;
+	block-size: 1em;
+	border: 2px solid currentcolor;
+	border-inline-end-color: transparent;
+	border-radius: var(--radius-full);
+	animation: c-spinner-rotate 0.7s linear infinite;
+}
+
+@keyframes c-spinner-rotate {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.c-spinner {
+		animation-duration: 2s !important;
+	}
+}

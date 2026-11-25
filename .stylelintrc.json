@@ -1,0 +1,20 @@
+{
+	"customSyntax": "postcss-scss",
+	"overrides": [
+		{
+			"files": ["src/styles/foundation/_tokens.scss"],
+			"rules": {
+				"color-no-hex": null
+			}
+		}
+	],
+	"rules": {
+		"color-no-hex": [true, { "severity": "error" }],
+		"selector-class-pattern": [
+			"^(?:l|c|p|u)-[a-z0-9]+(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?$|^is-[a-z0-9]+(?:-[a-z0-9]+)*$",
+			{
+				"message": "FLOCSS の命名（l- / c- / p- / u- の接頭辞と BEM、状態は is-）にしてください"
+			}
+		]
+	}
+}

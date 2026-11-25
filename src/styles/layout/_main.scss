@@ -1,0 +1,16 @@
+@use "../foundation/breakpoint";
+
+.l-main {
+	display: flex;
+	flex-basis: 0;
+	flex-direction: column;
+	flex-grow: 999;
+	gap: var(--space-section);
+	min-inline-size: 60%;
+	padding: var(--space-4) var(--space-gutter) calc(var(--space-gutter) + 5rem);
+
+	@include breakpoint.app-shell {
+		min-block-size: 0;
+		padding-block-end: var(--space-gutter);
+	}
+}

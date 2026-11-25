@@ -1,0 +1,31 @@
+.c-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-block-size: 1.75rem;
+	padding: 0 var(--space-3);
+	font-size: var(--font-size-xs);
+	font-weight: 600;
+	line-height: var(--line-height-tight);
+	white-space: nowrap;
+	color: var(--p-badge-color, var(--color-text));
+	background-color: var(--color-surface);
+	border: 1px solid currentcolor;
+	border-radius: var(--radius-full);
+}
+
+.c-badge--appraisal {
+	--p-badge-color: var(--color-kind-appraisal);
+}
+
+.c-badge--status-todo {
+	--p-badge-color: var(--color-status-not-started);
+}
+
+.c-badge--status-in-progress {
+	--p-badge-color: var(--color-status-in-progress);
+}
+
+.c-badge--status-done {
+	--p-badge-color: var(--color-status-completed);
+}
