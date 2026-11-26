@@ -21,7 +21,7 @@ type DatePickerProps = {
 	value: string | null;
 };
 
-const KEY_STEPS: Record<string, number> = {
+const KEY_STEPS: Partial<Record<string, number>> = {
 	ArrowDown: 7,
 	ArrowLeft: -1,
 	ArrowRight: 1,
@@ -84,7 +84,7 @@ export function DatePicker({
 	};
 
 	const handleGridKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		const step = KEY_STEPS[event.key] as number | undefined;
+		const step = KEY_STEPS[event.key];
 
 		if (step !== undefined) {
 			moveFocus(addDays(focusDate, step));

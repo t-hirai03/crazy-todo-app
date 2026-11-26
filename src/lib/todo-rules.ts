@@ -1,9 +1,14 @@
-import type { NewTODO, TODO, TodoStatus, UpdateTODO } from "../types";
+import type { ManualTodo, NewTODO, TodoStatus, UpdateTODO } from "../types";
 import { isDateString } from "./date";
 import { isRecord } from "./is-record";
-import { getEditableStatuses, isTodoStatus } from "./task-status";
+import { isTodoStatus } from "./task-status";
 
 export const TITLE_MAX_LENGTH = 100;
+
+export const LOCKED_ERRORS = {
+	delete: "家賃査定のタスクは削除できません",
+	edit: "家賃査定のタスクは編集できません。査定を実行すると自動で完了します"
+} as const;
 
 const INVALID_BODY_ERROR = "リクエストの形式が正しくありません";
 
@@ -68,12 +73,11 @@ export const validateNewTodo = (
 };
 
 const resolveStatus = (
-	todo: TODO,
 	status: unknown,
 	completed: unknown
 ): Validation<TodoStatus | undefined> => {
 	if (status !== undefined) {
-		return isTodoStatus(status) && getEditableStatuses(todo).includes(status)
+		return isTodoStatus(status)
 			? { value: status }
 			: { error: "この状態には変更できません" };
 	}
@@ -89,13 +93,17 @@ const resolveStatus = (
 	return { value: completed ? "done" : "todo" };
 };
 
-const validateManualUpdate = (
-	todo: TODO,
-	body: Record<string, unknown>,
+export const validateUpdate = (
+	todo: ManualTodo,
+	body: unknown,
 	today: string
 ): Validation<UpdateTODO> => {
+	if (!isRecord(body)) {
+		return { error: INVALID_BODY_ERROR };
+	}
+
 	const { completed, content, dueDate, status, title } = body;
-	const statusResult = resolveStatus(todo, status, completed);
+	const statusResult = resolveStatus(status, completed);
 
 	if ("error" in statusResult) {
 		return statusResult;
@@ -131,35 +139,11 @@ const validateManualUpdate = (
 			};
 };
 
-type UpdateValidation = Validation<UpdateTODO> & {
-	status?: 400 | 409;
-};
-
-export const validateUpdate = (
-	todo: TODO,
-	body: unknown,
-	today: string
-): UpdateValidation => {
-	if (!isRecord(body)) {
-		return { error: INVALID_BODY_ERROR, status: 400 };
-	}
-
-	if (todo.kind === "manual") {
-		const result = validateManualUpdate(todo, body, today);
-
-		return "error" in result ? { ...result, status: 400 } : result;
-	}
-
-	return {
-		error: "家賃査定のタスクは編集できません。査定を実行すると自動で完了します",
-		status: 409
-	};
-};
-
-export const getDeleteError = (todo: TODO) =>
-	todo.kind === "manual" ? null : "家賃査定のタスクは削除できません";
-
-export const applyUpdate = (todo: TODO, patch: UpdateTODO, now: Date): TODO => {
+export const applyUpdate = (
+	todo: ManualTodo,
+	patch: UpdateTODO,
+	now: Date
+): ManualTodo => {
 	const status = patch.status ?? todo.status;
 
 	return {
@@ -173,14 +157,12 @@ export const applyUpdate = (todo: TODO, patch: UpdateTODO, now: Date): TODO => {
 	};
 };
 
-export const createManualTodo = (input: NewTODO, now: Date): TODO => {
+export const createManualTodo = (input: NewTODO, now: Date): ManualTodo => {
 	const timestamp = now.toISOString();
 
 	return {
-		appraisal: null,
 		completed: false,
 		content: input.content,
-		contract: null,
 		createdAt: timestamp,
 		dueDate: input.dueDate ?? null,
 		id: crypto.randomUUID(),

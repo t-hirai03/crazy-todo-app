@@ -1,17 +1,39 @@
-import type { TODO } from "../types";
+import type { Appraisal, TODO, TodoContract, TodoStatus } from "../types";
 
 export type StoredTodo = Pick<
 	TODO,
 	"completed" | "content" | "createdAt" | "id" | "title" | "updatedAt"
-> &
-	Partial<Omit<TODO, "kind">> & { kind?: string };
+> & {
+	appraisal?: Appraisal | null;
+	contract?: TodoContract | null;
+	dueDate?: string | null;
+	kind?: string;
+	status?: TodoStatus;
+};
 
-export const normalizeStoredTodos = (stored: StoredTodo[]): TODO[] =>
-	stored.map((todo) => ({
-		...todo,
-		appraisal: todo.appraisal ?? null,
-		contract: todo.contract ?? null,
+const normalize = (todo: StoredTodo): TODO => {
+	const base = {
+		completed: todo.completed,
+		content: todo.content,
+		createdAt: todo.createdAt,
 		dueDate: todo.dueDate ?? null,
-		kind: todo.kind === "rentAppraisal" ? "rentAppraisal" : "manual",
-		status: todo.status ?? (todo.completed ? "done" : "todo")
-	}));
+		id: todo.id,
+		status: todo.status ?? (todo.completed ? "done" : "todo"),
+		title: todo.title,
+		updatedAt: todo.updatedAt
+	};
+
+	const contract = todo.contract ?? null;
+
+	return todo.kind === "rentAppraisal" && contract !== null
+		? {
+				...base,
+				appraisal: todo.appraisal ?? null,
+				contract,
+				kind: "rentAppraisal"
+			}
+		: { ...base, kind: "manual" };
+};
+
+export const normalizeStoredTodos = (stored: StoredTodo[]) =>
+	stored.map(normalize);

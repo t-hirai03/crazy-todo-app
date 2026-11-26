@@ -10,9 +10,9 @@ import {
 import { useState } from "react";
 import { parseCellId } from "../lib/kanban-cell";
 import { columnKeyboardCoordinates } from "../lib/kanban-keyboard";
-import { STATUS_LABELS, TODO_STATUSES } from "../lib/task-status";
+import { STATUS_META, TODO_STATUSES } from "../lib/task-status";
 import { groupByStatus } from "../lib/todo-groups";
-import type { NewTODO, TODO, TodoStatus } from "../types";
+import type { ManualTodo, NewTODO, TodoStatus } from "../types";
 import { KanbanCell } from "./KanbanCell";
 import { QuickAddForm } from "./QuickAddForm";
 import { TaskCard, TaskCardPreview } from "./TaskCard";
@@ -20,24 +20,24 @@ import { TaskCard, TaskCardPreview } from "./TaskCard";
 type TaskBoardProps = {
 	adding: boolean;
 	onCancelAdd: () => void;
+	onChangeStatus: (todo: ManualTodo, status: TodoStatus) => void;
 	onCreate: (input: NewTODO) => Promise<boolean>;
-	onMove: (todo: TODO, status: TodoStatus) => void;
-	onOpen: (todo: TODO) => void;
+	onOpen: (todo: ManualTodo) => void;
 	today: string;
-	todos: TODO[];
+	todos: ManualTodo[];
 };
 
 const describeColumn = (id: unknown) => {
 	const status = parseCellId(id);
 
-	return status === null ? null : `${STATUS_LABELS[status]}の列`;
+	return status === null ? null : `${STATUS_META[status].label}の列`;
 };
 
 export function TaskBoard({
 	adding,
 	onCancelAdd,
+	onChangeStatus,
 	onCreate,
-	onMove,
 	onOpen,
 	today,
 	todos
@@ -60,7 +60,7 @@ export function TaskBoard({
 		const status = parseCellId(over?.id);
 
 		if (todo !== undefined && status !== null && status !== todo.status) {
-			onMove(todo, status);
+			onChangeStatus(todo, status);
 		}
 	};
 
@@ -123,7 +123,7 @@ export function TaskBoard({
 								key={todo.id}
 								onOpen={onOpen}
 								onToggle={(target) => {
-									onMove(target, target.completed ? "todo" : "done");
+									onChangeStatus(target, target.completed ? "todo" : "done");
 								}}
 								today={today}
 								todo={todo}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTodo } from "../test/factories";
-import { getDeleteError, validateNewTodo, validateUpdate } from "./todo-rules";
+import { validateNewTodo, validateUpdate } from "./todo-rules";
 
 const TODAY = "2026-11-25";
 
@@ -46,9 +46,9 @@ describe("期限の日付", () => {
 		expect(
 			validateUpdate(todo, { dueDate: "2026-11-20", title: "更新" }, TODAY)
 		).toHaveProperty("value");
-		expect(
-			validateUpdate(todo, { dueDate: "2026-11-21" }, TODAY)
-		).toMatchObject({ status: 400 });
+		expect(validateUpdate(todo, { dueDate: "2026-11-21" }, TODAY)).toEqual({
+			error: "期限には今日以降の日付を指定してください"
+		});
 	});
 });
 
@@ -86,22 +86,5 @@ describe("validateUpdate", () => {
 		).toMatchObject({
 			value: { status: "todo" }
 		});
-	});
-
-	it("家賃査定のタスクは手で状態を変えられない", () => {
-		expect(
-			validateUpdate(
-				buildTodo({ kind: "rentAppraisal" }),
-				{ completed: true },
-				TODAY
-			)
-		).toMatchObject({ status: 409 });
-	});
-});
-
-describe("getDeleteError", () => {
-	it("家賃査定のタスクは削除できない", () => {
-		expect(getDeleteError(buildTodo())).toBeNull();
-		expect(getDeleteError(buildTodo({ kind: "rentAppraisal" }))).not.toBeNull();
 	});
 });

@@ -1,5 +1,7 @@
 import type { NextApiResponse } from "next";
 import type { ApiError } from "../types";
+import { AppraisalError } from "./appraisal";
+import { KanriApiError } from "./kanri-client";
 
 export class HttpError extends Error {
 	constructor(
@@ -10,12 +12,28 @@ export class HttpError extends Error {
 	}
 }
 
-export const sendError = (res: NextApiResponse<ApiError>, error: unknown) => {
+const toHttpError = (error: unknown) => {
 	if (error instanceof HttpError) {
-		res.status(error.status).json({ message: error.message });
-
-		return;
+		return error;
 	}
 
-	throw error;
+	if (error instanceof AppraisalError) {
+		return new HttpError(422, error.message);
+	}
+
+	if (error instanceof KanriApiError) {
+		return new HttpError(502, error.message);
+	}
+
+	return null;
+};
+
+export const sendError = (res: NextApiResponse<ApiError>, error: unknown) => {
+	const httpError = toHttpError(error);
+
+	if (httpError === null) {
+		throw error;
+	}
+
+	res.status(httpError.status).json({ message: httpError.message });
 };

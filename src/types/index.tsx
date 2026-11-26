@@ -1,20 +1,28 @@
-export type TodoKind = "manual" | "rentAppraisal";
+import type { TodoStatus } from "../lib/task-status";
 
-export type TodoStatus = "done" | "inProgress" | "todo";
+export type { TodoStatus };
 
 export type RentProposal = "decrease" | "increase" | "keep";
 
-export type AppraisalComparable = {
-	adjustedUnitPrice: number;
-	ageFactor: number;
+export type Comparable = {
 	area: number;
 	builtYear: number;
+	contractedOn: string;
 	id: string;
 	name: string;
 	rent: number;
+	station: string;
+	walkMinutes: number;
+};
+
+export type AppraisalComparable = Pick<
+	Comparable,
+	"area" | "builtYear" | "id" | "name" | "rent" | "walkMinutes"
+> & {
+	adjustedUnitPrice: number;
+	ageFactor: number;
 	unitPrice: number;
 	walkFactor: number;
-	walkMinutes: number;
 };
 
 export type Appraisal = {
@@ -25,43 +33,6 @@ export type Appraisal = {
 	proposal: RentProposal;
 	proposalText: string;
 	proposedRent: number;
-};
-
-export type TodoContract = Pick<
-	RenewalContract,
-	"contractEndDate" | "currentRent" | "id" | "ownerName"
->;
-
-export type TODO = {
-	appraisal: Appraisal | null;
-	completed: boolean;
-	content: string;
-	contract: TodoContract | null;
-	createdAt: string;
-	dueDate: string | null;
-	id: string;
-	kind: TodoKind;
-	status: TodoStatus;
-	title: string;
-	updatedAt: string;
-};
-
-export type NewTODO = {
-	content: string;
-	dueDate?: string | null;
-	title: string;
-};
-
-export type UpdateTODO = {
-	completed?: boolean;
-	content?: string;
-	dueDate?: string | null;
-	status?: TodoStatus;
-	title?: string;
-};
-
-export type ApiError = {
-	message: string;
 };
 
 export type RenewalContract = {
@@ -77,13 +48,41 @@ export type RenewalContract = {
 	walkMinutes: number;
 };
 
-export type Comparable = {
-	area: number;
-	builtYear: number;
-	contractedOn: string;
+export type TodoContract = Pick<
+	RenewalContract,
+	"contractEndDate" | "currentRent" | "id" | "ownerName"
+>;
+
+type TodoBase = {
+	completed: boolean;
+	content: string;
+	createdAt: string;
+	dueDate: string | null;
 	id: string;
-	name: string;
-	rent: number;
-	station: string;
-	walkMinutes: number;
+	status: TodoStatus;
+	title: string;
+	updatedAt: string;
+};
+
+export type ManualTodo = TodoBase & { kind: "manual" };
+
+export type RentAppraisalTodo = TodoBase & {
+	appraisal: Appraisal | null;
+	contract: TodoContract;
+	kind: "rentAppraisal";
+};
+
+export type TODO = ManualTodo | RentAppraisalTodo;
+
+export type TodoKind = TODO["kind"];
+
+export type NewTODO = Pick<TODO, "content" | "title"> &
+	Partial<Pick<TODO, "dueDate">>;
+
+export type UpdateTODO = Partial<
+	Pick<TODO, "completed" | "content" | "dueDate" | "status" | "title">
+>;
+
+export type ApiError = {
+	message: string;
 };

@@ -1,28 +1,40 @@
-import type { TODO, TodoStatus } from "../types";
+import type { TODO } from "../types";
 import type { IconName } from "./icon-name";
 
-export const TODO_STATUSES: TodoStatus[] = ["todo", "inProgress", "done"];
+export const TODO_STATUSES = ["todo", "inProgress", "done"] as const;
 
-export const STATUS_LABELS: Record<TodoStatus, string> = {
-	done: "完了",
-	inProgress: "進行中",
-	todo: "未対応"
+export type TodoStatus = (typeof TODO_STATUSES)[number];
+
+type StatusMeta = {
+	glyph: IconName;
+	icon: string;
+	label: string;
+	modifier: string;
 };
 
-export const STATUS_MODIFIERS: Record<TodoStatus, string> = {
-	done: "done",
-	inProgress: "in-progress",
-	todo: "todo"
-};
-
-export const STATUS_GLYPHS: Record<TodoStatus, IconName> = {
-	done: "check-circle",
-	inProgress: "progress",
-	todo: "circle"
-};
+export const STATUS_META = {
+	done: {
+		glyph: "check-circle",
+		icon: "/figma/status-completed.svg",
+		label: "完了",
+		modifier: "done"
+	},
+	inProgress: {
+		glyph: "progress",
+		icon: "/figma/status-in-progress.svg",
+		label: "進行中",
+		modifier: "in-progress"
+	},
+	todo: {
+		glyph: "circle",
+		icon: "/figma/status-not-started.svg",
+		label: "未対応",
+		modifier: "todo"
+	}
+} as const satisfies Record<TodoStatus, StatusMeta>;
 
 export const isTodoStatus = (value: unknown): value is TodoStatus =>
-	typeof value === "string" && (TODO_STATUSES as string[]).includes(value);
+	TODO_STATUSES.some((status) => status === value);
 
-export const getEditableStatuses = (todo: TODO): TodoStatus[] =>
+export const getEditableStatuses = (todo: TODO): readonly TodoStatus[] =>
 	todo.kind === "manual" ? TODO_STATUSES : [];

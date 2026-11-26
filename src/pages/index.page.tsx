@@ -10,25 +10,27 @@ import { TaskBoard } from "../components/TaskBoard";
 import { TaskPanel } from "../components/TaskPanel";
 import { Toast } from "../components/Toast";
 import { useToast } from "../hooks/use-toast";
+import { useToday } from "../hooks/use-today";
 import { useTodos } from "../hooks/use-todos";
 import type { ViewFilter } from "../lib/todo-groups";
 import {
 	countByView,
 	countOverdue,
-	filterTodos,
+	selectAppraisals,
+	selectTasks,
 	sortAppraisals
 } from "../lib/todo-groups";
-import type { TODO } from "../types";
+import type { ManualTodo, RentAppraisalTodo, TODO } from "../types";
 
 const APP_NAME = "To-Do";
 
 export default function Page() {
 	const { dismiss, notify, toast } = useToast();
+	const today = useToday();
 	const {
-		appraisalErrors,
+		appraisals,
 		appraise,
 		appraiseAll,
-		appraisingIds,
 		bulkAppraising,
 		create,
 		loadState,
@@ -36,22 +38,24 @@ export default function Page() {
 		remove,
 		setStatus,
 		syncError,
-		today,
 		todos,
 		update
 	} = useTodos(notify);
 	const [filter, setFilter] = useState<ViewFilter>("all");
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [adding, setAdding] = useState(false);
-	const [deleteTarget, setDeleteTarget] = useState<TODO | null>(null);
+	const [deleteTarget, setDeleteTarget] = useState<ManualTodo | null>(null);
 	const panelTriggerRef = useRef<HTMLElement | null>(null);
 	const headingRef = useRef<HTMLHeadingElement>(null);
 
 	const isAppraisalView = filter === "rentAppraisal";
-	const visibleTodos = filterTodos(todos, filter, today);
-	const pendingCount = isAppraisalView
-		? visibleTodos.filter(({ completed }) => !completed).length
-		: 0;
+	const tasks =
+		filter === "rentAppraisal" ? [] : selectTasks(todos, filter, today);
+	const appraisalTodos = selectAppraisals(todos);
+	const visibleCount = isAppraisalView ? appraisalTodos.length : tasks.length;
+	const pendingCount = appraisalTodos.filter(
+		({ completed }) => !completed
+	).length;
 	const selectedTodo = todos.find(({ id }) => id === selectedId);
 	const overdueCount = countOverdue(todos, today);
 
@@ -79,7 +83,7 @@ export default function Page() {
 		}
 	};
 
-	const handleAppraise = async (todo: TODO) => {
+	const handleAppraise = async (todo: RentAppraisalTodo) => {
 		if (await appraise(todo)) {
 			notify("査定が完了しました。提案文の下書きもできています", {
 				action: {
@@ -93,7 +97,7 @@ export default function Page() {
 	};
 
 	const handleAppraiseAll = async () => {
-		const { failed, succeeded } = await appraiseAll(visibleTodos);
+		const { failed, succeeded } = await appraiseAll(appraisalTodos);
 
 		notify(
 			failed === 0
@@ -115,7 +119,7 @@ export default function Page() {
 	};
 
 	const ready = loadState === "ready";
-	const showEmpty = ready && visibleTodos.length === 0 && !adding;
+	const showEmpty = ready && visibleCount === 0 && !adding;
 
 	return (
 		<>
@@ -154,9 +158,7 @@ export default function Page() {
 									appraising={bulkAppraising}
 									className="c-button c-button--action"
 									label={`まとめて査定する（${String(pendingCount)}件）`}
-									onClick={() => {
-										void handleAppraiseAll();
-									}}
+									onClick={handleAppraiseAll}
 								/>
 							)
 						) : (
@@ -208,26 +210,17 @@ export default function Page() {
 					) : null}
 
 					{showEmpty ? (
-						<EmptyState
-							filter={filter}
-							onAdd={openAdd}
-							onReload={() => {
-								void reload();
-							}}
-						/>
+						<EmptyState filter={filter} onAdd={openAdd} onReload={reload} />
 					) : null}
 
 					{ready && !showEmpty && isAppraisalView ? (
 						<AppraisalList
-							appraisalErrors={appraisalErrors}
-							appraisingIds={appraisingIds}
+							appraisals={appraisals}
 							locked={bulkAppraising}
-							onAppraise={(todo) => {
-								void handleAppraise(todo);
-							}}
+							onAppraise={handleAppraise}
 							onOpen={openPanel}
 							today={today}
-							todos={sortAppraisals(visibleTodos)}
+							todos={sortAppraisals(appraisalTodos)}
 						/>
 					) : null}
 
@@ -237,32 +230,24 @@ export default function Page() {
 							onCancelAdd={() => {
 								setAdding(false);
 							}}
+							onChangeStatus={setStatus}
 							onCreate={create}
-							onMove={(todo, status) => {
-								void setStatus(todo, status);
-							}}
 							onOpen={openPanel}
 							today={today}
-							todos={visibleTodos}
+							todos={tasks}
 						/>
 					) : null}
 				</main>
 			</div>
 			{selectedTodo === undefined ? null : (
 				<TaskPanel
-					appraisalError={appraisalErrors[selectedTodo.id]}
-					appraising={appraisingIds.includes(selectedTodo.id) || bulkAppraising}
+					appraisalState={appraisals[selectedTodo.id]}
 					key={selectedTodo.id}
-					onAppraise={(todo) => {
-						void handleAppraise(todo);
-					}}
-					onChangeStatus={(todo, status) => {
-						void setStatus(todo, status);
-					}}
+					locked={bulkAppraising}
+					onAppraise={handleAppraise}
+					onChangeStatus={setStatus}
 					onClose={closePanel}
-					onCopy={(text) => {
-						void handleCopy(text);
-					}}
+					onCopy={handleCopy}
 					onDelete={setDeleteTarget}
 					onSave={update}
 					today={today}

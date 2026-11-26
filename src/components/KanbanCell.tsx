@@ -2,11 +2,7 @@ import { useDroppable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
 import { cx } from "../lib/class-names";
 import { toCellId } from "../lib/kanban-cell";
-import {
-	STATUS_GLYPHS,
-	STATUS_LABELS,
-	STATUS_MODIFIERS
-} from "../lib/task-status";
+import { STATUS_META } from "../lib/task-status";
 import type { TodoStatus } from "../types";
 import { Icon } from "./Icon";
 
@@ -25,23 +21,24 @@ export function KanbanCell({
 	status,
 	top
 }: KanbanCellProps) {
+	const meta = STATUS_META[status];
 	const { isOver, setNodeRef } = useDroppable({
 		id: toCellId(status)
 	});
 
 	return (
 		<section
-			aria-label={STATUS_LABELS[status]}
+			aria-label={meta.label}
 			className={cx(
 				"p-kanban-cell",
-				`p-kanban-cell--${STATUS_MODIFIERS[status]}`,
+				`p-kanban-cell--${meta.modifier}`,
 				isOver && "is-over"
 			)}
 			ref={setNodeRef}
 		>
 			<h2 className="p-kanban-cell__heading">
-				<Icon name={STATUS_GLYPHS[status]} />
-				{STATUS_LABELS[status]}
+				<Icon name={meta.glyph} />
+				{meta.label}
 				<span className="p-kanban-cell__count">{count}</span>
 			</h2>
 			<div className="p-kanban-cell__body">

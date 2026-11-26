@@ -1,17 +1,23 @@
 import type { SubmitEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
+import type { AppraisalState } from "../hooks/use-todos";
 import { formatDateJa, formatSlashDate, toLocalDateString } from "../lib/date";
 import { formatYen } from "../lib/format";
-import { KIND_META } from "../lib/kind-meta";
 import {
 	getEditableStatuses,
 	isTodoStatus,
-	STATUS_GLYPHS,
-	STATUS_LABELS,
-	STATUS_MODIFIERS
+	STATUS_META
 } from "../lib/task-status";
+import { KIND_META } from "../lib/todo-kind";
 import { TITLE_MAX_LENGTH } from "../lib/todo-rules";
-import type { TODO, TodoContract, TodoStatus, UpdateTODO } from "../types";
+import type {
+	ManualTodo,
+	RentAppraisalTodo,
+	TODO,
+	TodoContract,
+	TodoStatus,
+	UpdateTODO
+} from "../types";
 import { AppraisalDetails, AppraisalSummary } from "./AppraisalResult";
 import { AppraiseButton } from "./AppraiseButton";
 import { DatePicker } from "./DatePicker";
@@ -19,35 +25,30 @@ import { DueLabel } from "./DueLabel";
 import { Icon } from "./Icon";
 
 type TaskPanelProps = {
-	appraisalError: string | undefined;
-	appraising: boolean;
-	onAppraise: (todo: TODO) => void;
-	onChangeStatus: (todo: TODO, status: TodoStatus) => void;
+	appraisalState: AppraisalState | undefined;
+	locked: boolean;
+	onAppraise: (todo: RentAppraisalTodo) => void;
+	onChangeStatus: (todo: ManualTodo, status: TodoStatus) => void;
 	onClose: () => void;
 	onCopy: (text: string) => void;
-	onDelete: (todo: TODO) => void;
-	onSave: (id: string, patch: UpdateTODO) => Promise<boolean>;
+	onDelete: (todo: ManualTodo) => void;
+	onSave: (todo: ManualTodo, patch: UpdateTODO) => Promise<boolean>;
 	today: string;
 	todo: TODO;
 };
-
-function ContentBody({ content }: { content: string }) {
-	return <p className="p-detail-panel__content">{content}</p>;
-}
 
 function StatusField({
 	onChangeStatus,
 	todo
 }: Pick<TaskPanelProps, "onChangeStatus" | "todo">) {
 	const id = useId();
+	const meta = STATUS_META[todo.status];
 
 	if (todo.kind !== "manual") {
 		return (
-			<span
-				className={`c-badge c-badge--status-${STATUS_MODIFIERS[todo.status]}`}
-			>
-				<Icon name={STATUS_GLYPHS[todo.status]} />
-				{STATUS_LABELS[todo.status]}
+			<span className={`c-badge c-badge--status-${meta.modifier}`}>
+				<Icon name={meta.glyph} />
+				{meta.label}
 			</span>
 		);
 	}
@@ -67,7 +68,7 @@ function StatusField({
 			>
 				{getEditableStatuses(todo).map((status) => (
 					<option key={status} value={status}>
-						{STATUS_LABELS[status]}
+						{STATUS_META[status].label}
 					</option>
 				))}
 			</select>
@@ -77,16 +78,14 @@ function StatusField({
 
 function EditForm({
 	formId,
-	onSave,
 	onDone,
+	onSave,
 	today,
 	todo
-}: {
+}: Pick<TaskPanelProps, "onSave" | "today"> & {
 	formId: string;
 	onDone: () => void;
-	onSave: TaskPanelProps["onSave"];
-	today: string;
-	todo: TODO;
+	todo: ManualTodo;
 }) {
 	const [title, setTitle] = useState(todo.title);
 	const [dueDate, setDueDate] = useState(todo.dueDate);
@@ -101,13 +100,7 @@ function EditForm({
 	const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
-		if (
-			await onSave(todo.id, {
-				content,
-				dueDate,
-				title
-			})
-		) {
+		if (await onSave(todo, { content, dueDate, title })) {
 			onDone();
 		}
 	};
@@ -182,19 +175,21 @@ function ContractFacts({ contract }: { contract: TodoContract }) {
 	);
 }
 
-function ViewBody({ onCopy, todo }: Pick<TaskPanelProps, "onCopy" | "todo">) {
-	if (todo.kind === "manual") {
-		return todo.content === "" ? (
-			<p className="p-detail-panel__placeholder">
-				詳細はまだありません。「編集する」から書き足せます。
-			</p>
-		) : (
-			<ContentBody content={todo.content} />
-		);
-	}
+function ManualBody({ todo }: { todo: ManualTodo }) {
+	return todo.content === "" ? (
+		<p className="p-detail-panel__placeholder">
+			詳細はまだありません。「編集する」から書き足せます。
+		</p>
+	) : (
+		<p className="p-detail-panel__content">{todo.content}</p>
+	);
+}
 
-	const facts =
-		todo.contract === null ? null : <ContractFacts contract={todo.contract} />;
+function AppraisalBody({
+	onCopy,
+	todo
+}: Pick<TaskPanelProps, "onCopy"> & { todo: RentAppraisalTodo }) {
+	const facts = <ContractFacts contract={todo.contract} />;
 
 	return todo.appraisal === null ? (
 		<>
@@ -211,22 +206,98 @@ function ViewBody({ onCopy, todo }: Pick<TaskPanelProps, "onCopy" | "todo">) {
 	);
 }
 
-export function TaskPanel(props: TaskPanelProps) {
-	const {
-		appraisalError,
-		appraising,
-		onClose,
-		onDelete,
-		onAppraise,
-		onSave,
-		today,
-		todo
-	} = props;
+function ManualActions({
+	editing,
+	formId,
+	onCancelEdit,
+	onDelete,
+	onEdit
+}: {
+	editing: boolean;
+	formId: string;
+	onCancelEdit: () => void;
+	onDelete: () => void;
+	onEdit: () => void;
+}) {
+	return editing ? (
+		<>
+			<button
+				className="c-button c-button--text"
+				onClick={onCancelEdit}
+				type="button"
+			>
+				キャンセル
+			</button>
+			<button className="c-button c-button--action" form={formId} type="submit">
+				保存する
+			</button>
+		</>
+	) : (
+		<>
+			<button
+				className="c-button c-button--text c-button--danger"
+				onClick={onDelete}
+				type="button"
+			>
+				<Icon name="trash" />
+				削除
+			</button>
+			<button
+				className="c-button c-button--outline"
+				onClick={onEdit}
+				type="button"
+			>
+				<Icon name="pencil" />
+				編集する
+			</button>
+		</>
+	);
+}
+
+function AppraisalActions({
+	appraisalState,
+	locked,
+	onAppraise
+}: Pick<TaskPanelProps, "appraisalState" | "locked"> & {
+	onAppraise: () => void;
+}) {
+	return (
+		<>
+			{appraisalState?.status === "failed" ? (
+				<p className="p-detail-panel__error" role="alert">
+					<Icon name="alert" />
+					{appraisalState.error}
+				</p>
+			) : (
+				<span />
+			)}
+			<AppraiseButton
+				appraising={appraisalState?.status === "running"}
+				className="c-button c-button--action"
+				disabled={locked}
+				onClick={onAppraise}
+			/>
+		</>
+	);
+}
+
+export function TaskPanel({
+	appraisalState,
+	locked,
+	onAppraise,
+	onChangeStatus,
+	onClose,
+	onCopy,
+	onDelete,
+	onSave,
+	today,
+	todo
+}: TaskPanelProps) {
 	const [editing, setEditing] = useState(false);
 	const titleRef = useRef<HTMLHeadingElement>(null);
 	const titleId = useId();
 	const formId = useId();
-	const { icon, label, modifier } = KIND_META[todo.kind];
+	const kind = KIND_META[todo.kind];
 
 	useEffect(() => {
 		titleRef.current?.focus();
@@ -256,81 +327,49 @@ export function TaskPanel(props: TaskPanelProps) {
 		};
 	}, [editing, onClose]);
 
-	const footer = (() => {
-		if (editing) {
-			return (
-				<>
-					<button
-						className="c-button c-button--text"
-						onClick={() => {
-							setEditing(false);
-						}}
-						type="button"
-					>
-						キャンセル
-					</button>
-					<button
-						className="c-button c-button--action"
-						form={formId}
-						type="submit"
-					>
-						保存する
-					</button>
-				</>
-			);
-		}
+	const stopEditing = () => {
+		setEditing(false);
+	};
 
-		if (todo.kind === "manual") {
-			return (
-				<>
-					<button
-						className="c-button c-button--text c-button--danger"
-						onClick={() => {
-							onDelete(todo);
-						}}
-						type="button"
-					>
-						<Icon name="trash" />
-						削除
-					</button>
-					<button
-						className="c-button c-button--outline"
-						onClick={() => {
-							setEditing(true);
-						}}
-						type="button"
-					>
-						<Icon name="pencil" />
-						編集する
-					</button>
-				</>
-			);
-		}
-
-		if (todo.completed) {
-			return null;
-		}
-
-		return (
-			<>
-				{appraisalError === undefined ? (
-					<span />
-				) : (
-					<p className="p-detail-panel__error" role="alert">
-						<Icon name="alert" />
-						{appraisalError}
-					</p>
-				)}
-				<AppraiseButton
-					appraising={appraising}
-					className="c-button c-button--action"
-					onClick={() => {
-						onAppraise(todo);
-					}}
+	const body =
+		todo.kind === "manual" ? (
+			editing ? (
+				<EditForm
+					formId={formId}
+					onDone={stopEditing}
+					onSave={onSave}
+					today={today}
+					todo={todo}
 				/>
-			</>
+			) : (
+				<ManualBody todo={todo} />
+			)
+		) : (
+			<AppraisalBody onCopy={onCopy} todo={todo} />
 		);
-	})();
+
+	const actions =
+		todo.kind === "manual" ? (
+			<ManualActions
+				editing={editing}
+				formId={formId}
+				onCancelEdit={stopEditing}
+				onDelete={() => {
+					onDelete(todo);
+				}}
+				onEdit={() => {
+					setEditing(true);
+				}}
+			/>
+		) : todo.completed ? null : (
+			<AppraisalActions
+				appraisalState={appraisalState}
+				locked={locked}
+				onAppraise={() => {
+					onAppraise(todo);
+				}}
+			/>
+		);
 
 	return (
 		<aside aria-labelledby={titleId} className="p-detail-panel">
@@ -355,44 +394,24 @@ export function TaskPanel(props: TaskPanelProps) {
 				</div>
 				<div className="p-detail-panel__meta">
 					{todo.kind === "manual" ? null : (
-						<span className={`c-badge c-badge--${modifier}`}>
-							<Icon name={icon} />
-							{label}
+						<span className={`c-badge c-badge--${kind.modifier}`}>
+							<Icon name={kind.icon} />
+							{kind.label}
 						</span>
 					)}
-					<StatusField {...props} />
-					<DueLabel
-						completedAt={
-							todo.completed ? toLocalDateString(todo.updatedAt) : null
-						}
-						dueDate={todo.dueDate}
-						today={today}
-					/>
+					<StatusField onChangeStatus={onChangeStatus} todo={todo} />
+					<DueLabel today={today} todo={todo} />
 					<span className="p-detail-panel__created">
 						{`作成日 ${formatSlashDate(toLocalDateString(todo.createdAt))}`}
 					</span>
 				</div>
-				{todo.appraisal === null || editing ? null : (
+				{todo.kind === "rentAppraisal" && todo.appraisal !== null ? (
 					<AppraisalSummary appraisal={todo.appraisal} />
-				)}
+				) : null}
 			</header>
-			<div className="p-detail-panel__body">
-				{editing ? (
-					<EditForm
-						formId={formId}
-						onDone={() => {
-							setEditing(false);
-						}}
-						onSave={onSave}
-						today={today}
-						todo={todo}
-					/>
-				) : (
-					<ViewBody {...props} />
-				)}
-			</div>
-			{footer === null ? null : (
-				<footer className="p-detail-panel__footer">{footer}</footer>
+			<div className="p-detail-panel__body">{body}</div>
+			{actions === null ? null : (
+				<footer className="p-detail-panel__footer">{actions}</footer>
 			)}
 		</aside>
 	);

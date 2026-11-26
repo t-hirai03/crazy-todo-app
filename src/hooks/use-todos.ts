@@ -1,26 +1,31 @@
 import { useEffect, useState } from "react";
-import { toDateString } from "../lib/date";
-import { STATUS_LABELS } from "../lib/task-status";
+import { STATUS_META } from "../lib/task-status";
 import { getErrorMessage, todoApi } from "../lib/todo-api";
-import type { NewTODO, TODO, TodoStatus, UpdateTODO } from "../types";
+import type {
+	NewTODO,
+	RentAppraisalTodo,
+	TODO,
+	TodoStatus,
+	UpdateTODO
+} from "../types";
 import type { Notify } from "./use-toast";
 
 type LoadState = "error" | "loading" | "ready";
+
+export type AppraisalState =
+	| { error: string; status: "failed" }
+	| { status: "running" };
+
+export type AppraisalStates = Partial<Record<string, AppraisalState>>;
 
 export const useTodos = (notify: Notify) => {
 	const [todos, setTodos] = useState<TODO[]>([]);
 	const [loadState, setLoadState] = useState<LoadState>("loading");
 	const [syncError, setSyncError] = useState<string | null>(null);
-	const [today, setToday] = useState("");
-	const [appraisingIds, setAppraisingIds] = useState<string[]>([]);
+	const [appraisals, setAppraisals] = useState<AppraisalStates>({});
 	const [bulkAppraising, setBulkAppraising] = useState(false);
-	const [appraisalErrors, setAppraisalErrors] = useState<
-		Record<string, string>
-	>({});
 
 	const load = async () => {
-		setToday(toDateString(new Date()));
-
 		try {
 			setTodos(await todoApi.sync());
 			setSyncError(null);
@@ -43,25 +48,9 @@ export const useTodos = (notify: Notify) => {
 		})();
 	}, []);
 
-	useEffect(() => {
-		const refreshToday = () => {
-			if (document.visibilityState === "visible") {
-				setToday(toDateString(new Date()));
-			}
-		};
-
-		document.addEventListener("visibilitychange", refreshToday);
-		window.addEventListener("focus", refreshToday);
-
-		return () => {
-			document.removeEventListener("visibilitychange", refreshToday);
-			window.removeEventListener("focus", refreshToday);
-		};
-	}, []);
-
-	const create = async (input: NewTODO) => {
+	const run = async (request: () => Promise<TODO[]>) => {
 		try {
-			setTodos(await todoApi.create(input));
+			setTodos(await request());
 
 			return true;
 		} catch (error) {
@@ -71,19 +60,16 @@ export const useTodos = (notify: Notify) => {
 		}
 	};
 
-	const update = async (id: string, patch: UpdateTODO) => {
-		try {
-			setTodos(await todoApi.update(id, patch));
+	const create = (input: NewTODO) => run(() => todoApi.create(input));
 
-			return true;
-		} catch (error) {
-			notify(getErrorMessage(error), { tone: "error" });
+	const update = (todo: TODO, patch: UpdateTODO) =>
+		run(() => todoApi.update(todo.id, patch));
 
-			return false;
-		}
-	};
-
-	const setStatus = async (todo: TODO, status: TodoStatus, withUndo = true) => {
+	const setStatus = async (
+		todo: TODO,
+		status: TodoStatus,
+		withUndo = true
+	): Promise<boolean> => {
 		const applyLocal = (next: TodoStatus) => {
 			setTodos((current) =>
 				current.map((item) =>
@@ -96,17 +82,14 @@ export const useTodos = (notify: Notify) => {
 
 		applyLocal(status);
 
-		try {
-			setTodos(await todoApi.update(todo.id, { status }));
-		} catch (error) {
+		if (!(await run(() => todoApi.update(todo.id, { status })))) {
 			applyLocal(todo.status);
-			notify(getErrorMessage(error), { tone: "error" });
 
-			return;
+			return false;
 		}
 
 		if (withUndo) {
-			notify(`「${todo.title}」を${STATUS_LABELS[status]}に移しました`, {
+			notify(`「${todo.title}」を${STATUS_META[status].label}に移しました`, {
 				action: {
 					label: "元に戻す",
 					onAction: () => {
@@ -115,49 +98,50 @@ export const useTodos = (notify: Notify) => {
 				}
 			});
 		}
+
+		return true;
 	};
 
 	const remove = async (todo: TODO) => {
 		try {
 			await todoApi.remove(todo.id);
-			setTodos((current) => current.filter(({ id }) => id !== todo.id));
-			notify(`「${todo.title}」を削除しました`);
-
-			return true;
 		} catch (error) {
 			notify(getErrorMessage(error), { tone: "error" });
 
 			return false;
 		}
+
+		setTodos((current) => current.filter(({ id }) => id !== todo.id));
+		notify(`「${todo.title}」を削除しました`);
+
+		return true;
 	};
 
-	const appraise = async (todo: TODO) => {
-		setAppraisingIds((current) => [...current, todo.id]);
-		setAppraisalErrors((current) =>
-			Object.fromEntries(
-				Object.entries(current).filter(([id]) => id !== todo.id)
-			)
-		);
+	const setAppraisal = (id: string, state: AppraisalState | undefined) => {
+		setAppraisals((current) => ({ ...current, [id]: state }));
+	};
+
+	const appraise = async (todo: RentAppraisalTodo) => {
+		setAppraisal(todo.id, { status: "running" });
 
 		try {
 			setTodos(await todoApi.appraise(todo.id));
+			setAppraisal(todo.id, undefined);
 
 			return true;
 		} catch (error) {
-			setAppraisalErrors((current) => ({
-				...current,
-				[todo.id]: getErrorMessage(error)
-			}));
+			setAppraisal(todo.id, {
+				error: getErrorMessage(error),
+				status: "failed"
+			});
 
 			return false;
-		} finally {
-			setAppraisingIds((current) => current.filter((id) => id !== todo.id));
 		}
 	};
 
-	const appraiseAll = async (candidates: TODO[]) => {
+	const appraiseAll = async (candidates: RentAppraisalTodo[]) => {
 		const targets = candidates.filter(
-			({ completed, id }) => !completed && !appraisingIds.includes(id)
+			({ completed, id }) => !completed && appraisals[id]?.status !== "running"
 		);
 		let succeeded = 0;
 		setBulkAppraising(true);
@@ -174,10 +158,9 @@ export const useTodos = (notify: Notify) => {
 	};
 
 	return {
-		appraisalErrors,
+		appraisals,
 		appraise,
 		appraiseAll,
-		appraisingIds,
 		bulkAppraising,
 		create,
 		loadState,
@@ -185,7 +168,6 @@ export const useTodos = (notify: Notify) => {
 		remove,
 		setStatus,
 		syncError,
-		today,
 		todos,
 		update
 	};

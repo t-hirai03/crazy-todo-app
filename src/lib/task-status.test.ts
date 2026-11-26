@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTodo } from "../test/factories";
+import { buildAppraisalTodo, buildTodo } from "../test/factories";
 import { getEditableStatuses } from "./task-status";
 
 describe("getEditableStatuses", () => {
@@ -12,8 +12,6 @@ describe("getEditableStatuses", () => {
 	});
 
 	it("家賃査定のタスクは、手で状態を変えられない（査定すると完了になる）", () => {
-		expect(getEditableStatuses(buildTodo({ kind: "rentAppraisal" }))).toEqual(
-			[]
-		);
+		expect(getEditableStatuses(buildAppraisalTodo())).toEqual([]);
 	});
 });

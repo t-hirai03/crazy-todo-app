@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { fetchRenewalContracts, KanriApiError } from "../../lib/kanri-client";
+import { sendError } from "../../lib/http-error";
+import { fetchRenewalContracts } from "../../lib/kanri-client";
 import {
 	planRentAppraisalTodos,
 	RENEWAL_LOOKAHEAD_MONTHS
@@ -26,10 +27,6 @@ export default async function handler(
 
 		res.status(200).json(nextTodos);
 	} catch (error) {
-		if (!(error instanceof KanriApiError)) {
-			throw error;
-		}
-
-		res.status(502).json({ message: error.message });
+		sendError(res, error);
 	}
 }

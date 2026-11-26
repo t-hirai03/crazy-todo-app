@@ -1,6 +1,9 @@
 import type { ClientRect, KeyboardCoordinateGetter } from "@dnd-kit/core";
 
-const DIRECTIONS: Record<string, -1 | 1> = { ArrowLeft: -1, ArrowRight: 1 };
+const DIRECTIONS: Partial<Record<string, -1 | 1>> = {
+	ArrowLeft: -1,
+	ArrowRight: 1
+};
 const OFFSET = 16;
 
 // 標準の座標計算は1回25pxずつしか動かないため、左右キー1回で同じ段の隣の列へ移す
@@ -8,7 +11,7 @@ export const columnKeyboardCoordinates: KeyboardCoordinateGetter = (
 	event,
 	{ context }
 ) => {
-	const direction = DIRECTIONS[event.code] as -1 | 1 | undefined;
+	const direction = DIRECTIONS[event.code];
 	const { collisionRect, droppableContainers, droppableRects } = context;
 
 	if (direction === undefined || collisionRect === null) {

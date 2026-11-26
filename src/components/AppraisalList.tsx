@@ -1,24 +1,23 @@
+import type { AppraisalStates } from "../hooks/use-todos";
 import { getProposalLabel } from "../lib/appraisal";
-import { formatDateJa, toLocalDateString } from "../lib/date";
+import { formatDateJa } from "../lib/date";
 import { formatYen } from "../lib/format";
-import type { TODO } from "../types";
+import type { RentAppraisalTodo } from "../types";
 import { AppraiseButton } from "./AppraiseButton";
 import { DueLabel } from "./DueLabel";
 import { Icon } from "./Icon";
 
 type AppraisalListProps = {
-	appraisalErrors: Partial<Record<string, string>>;
-	appraisingIds: string[];
+	appraisals: AppraisalStates;
 	locked: boolean;
-	onAppraise: (todo: TODO) => void;
-	onOpen: (todo: TODO) => void;
+	onAppraise: (todo: RentAppraisalTodo) => void;
+	onOpen: (todo: RentAppraisalTodo) => void;
 	today: string;
-	todos: TODO[];
+	todos: RentAppraisalTodo[];
 };
 
 export function AppraisalList({
-	appraisalErrors,
-	appraisingIds,
+	appraisals,
 	locked,
 	onAppraise,
 	onOpen,
@@ -44,8 +43,10 @@ export function AppraisalList({
 					</thead>
 					<tbody>
 						{todos.map((todo) => {
-							const appraising = appraisingIds.includes(todo.id);
-							const error = appraisalErrors[todo.id];
+							const state = appraisals[todo.id];
+							const appraising = state?.status === "running";
+							const error =
+								state?.status === "failed" ? state.error : undefined;
 
 							return (
 								<tr
@@ -77,26 +78,12 @@ export function AppraisalList({
 											</p>
 										)}
 									</th>
-									<td>
-										{todo.contract === null
-											? "—"
-											: formatDateJa(todo.contract.contractEndDate)}
-									</td>
+									<td>{formatDateJa(todo.contract.contractEndDate)}</td>
 									<td className="p-appraisal-list__number">
-										{todo.contract === null
-											? "—"
-											: formatYen(todo.contract.currentRent)}
+										{formatYen(todo.contract.currentRent)}
 									</td>
 									<td>
-										<DueLabel
-											completedAt={
-												todo.completed
-													? toLocalDateString(todo.updatedAt)
-													: null
-											}
-											dueDate={todo.dueDate}
-											today={today}
-										/>
+										<DueLabel today={today} todo={todo} />
 									</td>
 									<td className="p-appraisal-list__number">
 										{todo.appraisal === null ? (

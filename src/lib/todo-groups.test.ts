@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildTodo } from "../test/factories";
+import { buildAppraisalTodo, buildTodo } from "../test/factories";
 import {
 	countByView,
 	countOverdue,
-	filterTodos,
 	groupByStatus,
+	selectAppraisals,
+	selectTasks,
 	sortAppraisals
 } from "./todo-groups";
 
@@ -41,18 +42,18 @@ describe("groupByStatus", () => {
 	});
 });
 
-describe("filterTodos", () => {
+describe("selectTasks / selectAppraisals", () => {
 	const today = "2026-11-25";
 	const todos = [
 		buildTodo({ dueDate: "2026-11-20", id: "overdue" }),
 		buildTodo({ dueDate: "2026-12-02", id: "week" }),
 		buildTodo({ dueDate: "2026-12-03", id: "later" }),
 		buildTodo({ completed: true, dueDate: "2026-11-26", id: "done" }),
-		buildTodo({ dueDate: "2026-11-20", id: "appraisal", kind: "rentAppraisal" })
+		buildAppraisalTodo({ dueDate: "2026-11-20", id: "appraisal" })
 	];
 
 	it("すべては、家賃査定を除いた普通のタスクだけにする", () => {
-		expect(ids(filterTodos(todos, "all", today))).toEqual([
+		expect(ids(selectTasks(todos, "all", today))).toEqual([
 			"overdue",
 			"week",
 			"later",
@@ -61,16 +62,14 @@ describe("filterTodos", () => {
 	});
 
 	it("期限が近いは、期限切れと7日以内に期限が来る未完了の普通のタスクだけにする", () => {
-		expect(ids(filterTodos(todos, "upcoming", today))).toEqual([
+		expect(ids(selectTasks(todos, "upcoming", today))).toEqual([
 			"overdue",
 			"week"
 		]);
 	});
 
 	it("家賃査定は、家賃査定のタスクだけにする", () => {
-		expect(ids(filterTodos(todos, "rentAppraisal", today))).toEqual([
-			"appraisal"
-		]);
+		expect(ids(selectAppraisals(todos))).toEqual(["appraisal"]);
 	});
 
 	it("サイドバーの件数は、それぞれの画面の未完了のタスクを数える", () => {
@@ -87,21 +86,18 @@ describe("sortAppraisals", () => {
 		expect(
 			ids(
 				sortAppraisals([
-					buildTodo({
+					buildAppraisalTodo({
 						completed: true,
 						id: "done",
-						kind: "rentAppraisal",
 						updatedAt: "2026-11-24T00:00:00.000Z"
 					}),
-					buildTodo({
+					buildAppraisalTodo({
 						dueDate: "2026-12-10",
-						id: "later",
-						kind: "rentAppraisal"
+						id: "later"
 					}),
-					buildTodo({
+					buildAppraisalTodo({
 						dueDate: "2026-12-01",
-						id: "soon",
-						kind: "rentAppraisal"
+						id: "soon"
 					})
 				])
 			)

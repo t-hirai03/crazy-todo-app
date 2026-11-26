@@ -14,13 +14,19 @@ describe("normalizeStoredTodos", () => {
 		expect(normalizeStoredTodos([{ ...base, completed: true }])).toEqual([
 			{
 				...base,
-				appraisal: null,
 				completed: true,
-				contract: null,
 				dueDate: null,
 				kind: "manual",
 				status: "done"
 			}
 		]);
+	});
+
+	it("契約の情報がない家賃査定は、消さずに普通のタスクとして読み込む", () => {
+		expect(
+			normalizeStoredTodos([
+				{ ...base, completed: false, kind: "rentAppraisal" }
+			])
+		).toMatchObject([{ id: "a", kind: "manual" }]);
 	});
 });

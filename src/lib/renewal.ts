@@ -1,5 +1,6 @@
-import type { RenewalContract, TODO } from "../types";
+import type { RenewalContract, RentAppraisalTodo, TODO } from "../types";
 import { addMonths } from "./date";
+import { isRentAppraisal } from "./todo-kind";
 
 export const RENEWAL_LOOKAHEAD_MONTHS = 4;
 const APPRAISAL_DUE_MONTHS_BEFORE_END = 3;
@@ -7,7 +8,7 @@ const APPRAISAL_DUE_MONTHS_BEFORE_END = 3;
 const createRentAppraisalTodo = (
 	contract: RenewalContract,
 	now: Date
-): TODO => {
+): RentAppraisalTodo => {
 	const timestamp = now.toISOString();
 
 	return {
@@ -38,7 +39,9 @@ export const planRentAppraisalTodos = (
 	contracts: RenewalContract[],
 	now: Date
 ) => {
-	const tracked = new Set(todos.map(({ contract }) => contract?.id));
+	const tracked = new Set(
+		todos.filter(isRentAppraisal).map(({ contract }) => contract.id)
+	);
 
 	return contracts
 		.filter(({ id }) => !tracked.has(id))

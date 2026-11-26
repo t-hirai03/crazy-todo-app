@@ -1,23 +1,17 @@
 import { useDraggable } from "@dnd-kit/core";
 import type { KeyboardEventHandler, PointerEventHandler } from "react";
 import { cx } from "../lib/class-names";
-import { toLocalDateString } from "../lib/date";
+import { STATUS_META } from "../lib/task-status";
 import { summarizeContent } from "../lib/todo-text";
-import type { TODO, TodoStatus } from "../types";
+import type { ManualTodo } from "../types";
 import { DueLabel } from "./DueLabel";
 import { Icon } from "./Icon";
 
-const STATUS_ICONS: Record<TodoStatus, string> = {
-	done: "/figma/status-completed.svg",
-	inProgress: "/figma/status-in-progress.svg",
-	todo: "/figma/status-not-started.svg"
-};
-
 type TaskCardProps = {
-	onOpen: (todo: TODO) => void;
-	onToggle: (todo: TODO) => void;
+	onOpen: (todo: ManualTodo) => void;
+	onToggle: (todo: ManualTodo) => void;
 	today: string;
-	todo: TODO;
+	todo: ManualTodo;
 };
 
 function CardContent({ onOpen, onToggle, today, todo }: TaskCardProps) {
@@ -34,7 +28,12 @@ function CardContent({ onOpen, onToggle, today, todo }: TaskCardProps) {
 					}}
 					type="checkbox"
 				/>
-				<img alt="" height="14" src={STATUS_ICONS[todo.status]} width="14" />
+				<img
+					alt=""
+					height="14"
+					src={STATUS_META[todo.status].icon}
+					width="14"
+				/>
 				<span className="u-visually-hidden">
 					{`「${todo.title}」を${todo.completed ? "未完了に戻す" : "完了にする"}`}
 				</span>
@@ -55,13 +54,7 @@ function CardContent({ onOpen, onToggle, today, todo }: TaskCardProps) {
 					<p className="p-task-card__summary">{summary}</p>
 				)}
 				<p className="p-task-card__meta">
-					<DueLabel
-						completedAt={
-							todo.completed ? toLocalDateString(todo.updatedAt) : null
-						}
-						dueDate={todo.dueDate}
-						today={today}
-					/>
+					<DueLabel today={today} todo={todo} />
 				</p>
 			</div>
 		</>

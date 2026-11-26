@@ -1,11 +1,17 @@
-import type { TODO, TodoStatus } from "../types";
+import type { ManualTodo, RentAppraisalTodo, TODO, TodoStatus } from "../types";
 import { addDays } from "./date";
+import { isManual, isRentAppraisal } from "./todo-kind";
 
 export type ViewFilter = "all" | "rentAppraisal" | "upcoming";
 
+export type TaskFilter = Exclude<ViewFilter, "rentAppraisal">;
+
 export const UPCOMING_DAYS = 7;
 
-const compareByDue = (a: TODO, b: TODO) => {
+const compareByDue = (
+	a: Pick<TODO, "createdAt" | "dueDate">,
+	b: Pick<TODO, "createdAt" | "dueDate">
+) => {
 	if (a.dueDate === b.dueDate) {
 		return a.createdAt.localeCompare(b.createdAt);
 	}
@@ -17,38 +23,40 @@ const compareByDue = (a: TODO, b: TODO) => {
 	return a.dueDate.localeCompare(b.dueDate);
 };
 
+const byRecentlyUpdated = (a: TODO, b: TODO) =>
+	b.updatedAt.localeCompare(a.updatedAt);
+
 const isUpcoming = (todo: TODO, today: string) =>
 	!todo.completed &&
 	todo.dueDate !== null &&
 	todo.dueDate <= addDays(today, UPCOMING_DAYS);
 
-export const filterTodos = (
+export const selectTasks = (
 	todos: TODO[],
-	filter: ViewFilter,
+	filter: TaskFilter,
 	today: string
-) => {
-	if (filter === "rentAppraisal") {
-		return todos.filter(({ kind }) => kind === "rentAppraisal");
-	}
-
-	const manual = todos.filter(({ kind }) => kind === "manual");
+): ManualTodo[] => {
+	const tasks = todos.filter(isManual);
 
 	return filter === "upcoming"
-		? manual.filter((todo) => isUpcoming(todo, today))
-		: manual;
+		? tasks.filter((todo) => isUpcoming(todo, today))
+		: tasks;
 };
 
-export const sortAppraisals = (todos: TODO[]) => [
+export const selectAppraisals = (todos: TODO[]): RentAppraisalTodo[] =>
+	todos.filter(isRentAppraisal);
+
+export const sortAppraisals = (todos: RentAppraisalTodo[]) => [
 	...todos.filter(({ completed }) => !completed).toSorted(compareByDue),
-	...todos
-		.filter(({ completed }) => completed)
-		.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+	...todos.filter(({ completed }) => completed).toSorted(byRecentlyUpdated)
 ];
 
-export const groupByStatus = (todos: TODO[]): Record<TodoStatus, TODO[]> => ({
+export const groupByStatus = <T extends TODO>(
+	todos: T[]
+): Record<TodoStatus, T[]> => ({
 	done: todos
 		.filter(({ status }) => status === "done")
-		.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+		.toSorted(byRecentlyUpdated),
 	inProgress: todos
 		.filter(({ status }) => status === "inProgress")
 		.toSorted(compareByDue),
@@ -60,12 +68,12 @@ export const countByView = (
 	today: string
 ): Record<ViewFilter, number> => {
 	const open = todos.filter(({ completed }) => !completed);
-	const manual = open.filter(({ kind }) => kind === "manual");
+	const tasks = open.filter(isManual);
 
 	return {
-		all: manual.length,
-		rentAppraisal: open.filter(({ kind }) => kind === "rentAppraisal").length,
-		upcoming: manual.filter((todo) => isUpcoming(todo, today)).length
+		all: tasks.length,
+		rentAppraisal: open.filter(isRentAppraisal).length,
+		upcoming: tasks.filter((todo) => isUpcoming(todo, today)).length
 	};
 };
 
