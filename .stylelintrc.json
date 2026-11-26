@@ -1,0 +1,52 @@
+{
+	"customSyntax": "postcss-scss",
+	"overrides": [
+		{
+			"files": ["src/styles/foundation/_tokens.scss"],
+			"rules": {
+				"color-no-hex": null,
+				"declaration-property-value-disallowed-list": null,
+				"function-disallowed-list": null
+			}
+		}
+	],
+	"rules": {
+		"color-no-hex": [
+			true,
+			{
+				"severity": "error"
+			}
+		],
+		"declaration-property-value-disallowed-list": [
+			{
+				"/.*/": ["/var\\(--palette-/"]
+			},
+			{
+				"message": "primitive（--palette-*）は直接使わず、semantic のトークンを使ってください"
+			}
+		],
+		"function-disallowed-list": [
+			[
+				"rgb",
+				"rgba",
+				"hsl",
+				"hsla",
+				"hwb",
+				"lab",
+				"lch",
+				"oklab",
+				"oklch",
+				"color-mix"
+			],
+			{
+				"message": "色は _tokens.scss のトークンだけで定義してください"
+			}
+		],
+		"selector-class-pattern": [
+			"^(?:l|c|p|u)-[a-z0-9]+(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?$|^is-[a-z0-9]+(?:-[a-z0-9]+)*$",
+			{
+				"message": "FLOCSS の命名（l- / c- / p- / u- の接頭辞と BEM、状態は is-）にしてください"
+			}
+		]
+	}
+}

@@ -1,0 +1,15 @@
+@use "../foundation/breakpoint";
+
+.l-sidebar {
+	display: flex;
+	flex-direction: column;
+	flex-basis: var(--sidebar-width);
+	flex-grow: 1;
+	align-self: stretch;
+
+	@include breakpoint.app-shell {
+		flex-grow: 0;
+		flex-shrink: 0;
+		min-block-size: 0;
+	}
+}

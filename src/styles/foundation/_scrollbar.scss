@@ -1,0 +1,30 @@
+@mixin thin($thumb: var(--color-scrollbar), $thumb-hover: var(--color-scrollbar-hover)) {
+	scrollbar-width: thin;
+	scrollbar-color: $thumb transparent;
+	scrollbar-gutter: stable;
+
+	&:hover {
+		scrollbar-color: $thumb-hover transparent;
+	}
+
+	// scrollbar-color に対応していない Safari 向け
+	&::-webkit-scrollbar {
+		inline-size: 8px;
+		block-size: 8px;
+	}
+
+	&::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	&::-webkit-scrollbar-thumb {
+		background-color: $thumb;
+		background-clip: padding-box;
+		border: 2px solid transparent;
+		border-radius: 999px;
+	}
+
+	&:hover::-webkit-scrollbar-thumb {
+		background-color: $thumb-hover;
+	}
+}

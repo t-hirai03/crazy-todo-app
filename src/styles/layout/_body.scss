@@ -1,0 +1,15 @@
+@use "../foundation/breakpoint";
+
+.l-body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--space-section) 0;
+
+	@include breakpoint.app-shell {
+		flex-wrap: nowrap;
+		align-items: stretch;
+		block-size: 100dvh;
+		overflow: hidden;
+	}
+}

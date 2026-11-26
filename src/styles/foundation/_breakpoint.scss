@@ -1,0 +1,11 @@
+@mixin app-shell {
+	@media (min-width: 70rem) and (min-height: 36rem) {
+		@content;
+	}
+}
+
+@mixin compact {
+	@media (max-width: 40rem), (max-height: 36rem) {
+		@content;
+	}
+}

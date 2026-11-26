@@ -1,0 +1,25 @@
+.p-page-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3) var(--space-5);
+}
+
+.p-page-title__heading {
+	font-size: var(--font-size-xl);
+	font-weight: 500;
+	line-height: var(--line-height-tight);
+
+	// 削除後などに見出しへフォーカスを戻すが、操作できる要素ではないので枠は出さない
+	&:focus {
+		outline: none;
+	}
+}
+
+.p-page-title__lead {
+	max-inline-size: 48em;
+	margin-block-start: calc(var(--space-section) * -0.5);
+	font-size: var(--font-size-sm);
+	color: var(--color-text-body);
+}
