@@ -4,7 +4,7 @@ import type { ViewFilter } from "../lib/todo-groups";
 import { Icon } from "./Icon";
 
 type NavItem = {
-	icon: { figma: string } | { name: IconName };
+	icon: IconName;
 	label: string;
 	value: ViewFilter;
 };
@@ -12,15 +12,13 @@ type NavItem = {
 const SECTIONS: { items: NavItem[]; title: string }[] = [
 	{
 		items: [
-			{ icon: { figma: "dashboard" }, label: "すべて", value: "all" },
-			{ icon: { figma: "vital" }, label: "期限が近い", value: "upcoming" }
+			{ icon: "grid", label: "すべて", value: "all" },
+			{ icon: "clock", label: "期限が近い", value: "upcoming" }
 		],
 		title: "タスク"
 	},
 	{
-		items: [
-			{ icon: { name: "yen" }, label: "家賃査定", value: "rentAppraisal" }
-		],
+		items: [{ icon: "yen", label: "家賃査定", value: "rentAppraisal" }],
 		title: "家賃査定"
 	}
 ];
@@ -63,16 +61,9 @@ export function SideNav({ counts, onChange, value }: SideNavProps) {
 									}}
 									type="button"
 								>
-									{"figma" in item.icon ? (
-										<span
-											aria-hidden="true"
-											className={`p-side-nav__icon p-side-nav__icon--${item.icon.figma}`}
-										/>
-									) : (
-										<span className="p-side-nav__glyph">
-											<Icon name={item.icon.name} />
-										</span>
-									)}
+									<span className="p-side-nav__glyph">
+										<Icon name={item.icon} />
+									</span>
 									<span className="p-side-nav__label">{item.label}</span>
 									<span className="p-side-nav__count">
 										<span className="u-visually-hidden">件数</span>

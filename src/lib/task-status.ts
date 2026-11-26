@@ -7,7 +7,6 @@ export type TodoStatus = (typeof TODO_STATUSES)[number];
 
 type StatusMeta = {
 	glyph: IconName;
-	icon: string;
 	label: string;
 	modifier: string;
 };
@@ -15,19 +14,16 @@ type StatusMeta = {
 export const STATUS_META = {
 	done: {
 		glyph: "check-circle",
-		icon: "/figma/status-completed.svg",
 		label: "完了",
 		modifier: "done"
 	},
 	inProgress: {
 		glyph: "progress",
-		icon: "/figma/status-in-progress.svg",
 		label: "進行中",
 		modifier: "in-progress"
 	},
 	todo: {
 		glyph: "circle",
-		icon: "/figma/status-not-started.svg",
 		label: "未対応",
 		modifier: "todo"
 	}

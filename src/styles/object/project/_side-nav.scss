@@ -118,25 +118,6 @@
 	}
 }
 
-// Figma のアイコンは白で書き出されているため、mask にして文字色で塗る
-.p-side-nav__icon {
-	flex-shrink: 0;
-	inline-size: 1.5rem;
-	block-size: 1.5rem;
-	background-color: currentcolor;
-	mask-repeat: no-repeat;
-	mask-position: center;
-	mask-size: contain;
-}
-
-.p-side-nav__icon--dashboard {
-	mask-image: url("/figma/nav-dashboard.svg");
-}
-
-.p-side-nav__icon--vital {
-	mask-image: url("/figma/nav-vital.svg");
-}
-
 .p-side-nav__glyph {
 	display: grid;
 	flex-shrink: 0;

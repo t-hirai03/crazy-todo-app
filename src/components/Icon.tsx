@@ -37,6 +37,14 @@ const PATHS: Record<IconName, ReactNode> = {
 			<path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
 		</>
 	),
+	grid: (
+		<>
+			<rect height="6.5" rx="1.5" width="6.5" x="4" y="4" />
+			<rect height="6.5" rx="1.5" width="6.5" x="13.5" y="4" />
+			<rect height="6.5" rx="1.5" width="6.5" x="4" y="13.5" />
+			<rect height="6.5" rx="1.5" width="6.5" x="13.5" y="13.5" />
+		</>
+	),
 	grip: <path d="M9 6v.01M9 12v.01M9 18v.01M15 6v.01M15 12v.01M15 18v.01" />,
 	list: <path d="M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01" />,
 	pencil: (

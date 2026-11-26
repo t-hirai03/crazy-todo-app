@@ -9,6 +9,7 @@ export type IconName =
 	| "clock"
 	| "close"
 	| "copy"
+	| "grid"
 	| "grip"
 	| "list"
 	| "pencil"

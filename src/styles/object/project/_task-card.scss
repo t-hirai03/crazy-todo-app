@@ -61,6 +61,18 @@
 	}
 }
 
+.p-task-card__check--todo {
+	color: var(--color-status-not-started);
+}
+
+.p-task-card__check--in-progress {
+	color: var(--color-status-in-progress);
+}
+
+.p-task-card__check--done {
+	color: var(--color-status-completed);
+}
+
 .p-task-card__body {
 	display: flex;
 	grid-area: body;

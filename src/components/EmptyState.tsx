@@ -79,9 +79,9 @@ export function EmptyState(props: EmptyStateProps) {
 			<img
 				alt=""
 				className="p-empty-state__image"
-				height="234.682"
-				src="/illustrations/chihuahua.svg"
-				width="164.971"
+				height="200"
+				src="/illustrations/empty-tasks.svg"
+				width="220"
 			/>
 			<h2 className="p-empty-state__title" id={titleId}>
 				{title}

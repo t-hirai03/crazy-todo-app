@@ -19,7 +19,9 @@ function CardContent({ onOpen, onToggle, today, todo }: TaskCardProps) {
 
 	return (
 		<>
-			<label className="p-task-card__check">
+			<label
+				className={`p-task-card__check p-task-card__check--${STATUS_META[todo.status].modifier}`}
+			>
 				<input
 					checked={todo.completed}
 					className="u-visually-hidden"
@@ -28,12 +30,7 @@ function CardContent({ onOpen, onToggle, today, todo }: TaskCardProps) {
 					}}
 					type="checkbox"
 				/>
-				<img
-					alt=""
-					height="14"
-					src={STATUS_META[todo.status].icon}
-					width="14"
-				/>
+				<Icon name={STATUS_META[todo.status].glyph} />
 				<span className="u-visually-hidden">
 					{`「${todo.title}」を${todo.completed ? "未完了に戻す" : "完了にする"}`}
 				</span>
