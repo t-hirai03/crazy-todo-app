@@ -93,16 +93,10 @@ flowchart LR
 
 設計で意識したこと
 
-- **UI**：1画面に収め、スクロールは列の中だけです。詳細はモーダルではなく右のパネルに出し、モーダルは削除の確認だけにしました（デジタル庁デザインシステムの指針に沿っています）
+- **UI**：1画面に収め、スクロールは列の中だけです。詳細はモーダルではなく右のパネルに出し、モーダルは削除の確認だけにしました
 - **アクセシビリティ**：キーボードでもドラッグ&ドロップでき、読み上げも日本語にしています。状態は色だけでなく文字でも示し、ボタンは 44px 以上にしています
 - **CSS**：FLOCSS で層を分け、色は primitive と semantic の2層の CSS 変数にしています。色の直書きと命名の崩れは Stylelint で止めています
-- **デザイン**：Figma のデザインをもとに、コントラスト比が足りない色を濃くし、使わない部品を外しました
-
-素材と出典
-
-- デザイン：Figma Community「[To-do List Web App Design (Community)](https://www.figma.com/design/JEQBd57fYgwiM1ryppc48p/To-do-List-Web-App-Design--Community-)」
-- イラスト：ソコスト「[チワワのイラスト](https://soco-st.com/29629)」を加工せずに使用（[利用規約](https://soco-st.com/guide)。素材の再配布は禁止のため、リポジトリは非公開で共有します）
-- 出典：デジタル庁デザインシステムウェブサイト https://design.digital.go.jp/dads/
+- **デザイン**：Figma Community の「[To-do List Web App Design](https://www.figma.com/design/JEQBd57fYgwiM1ryppc48p/To-do-List-Web-App-Design--Community-)」をもとに、コントラスト比が足りない色を濃くし、使わない部品を外しました
 
 ### 技術選定の理由
 
