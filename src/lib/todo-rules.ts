@@ -1,8 +1,11 @@
 import type { NewTODO, TODO, TodoStatus, UpdateTODO } from "../types";
 import { isDateString } from "./date";
+import { isRecord } from "./is-record";
 import { getEditableStatuses, isTodoStatus } from "./task-status";
 
 export const TITLE_MAX_LENGTH = 100;
+
+const INVALID_BODY_ERROR = "リクエストの形式が正しくありません";
 
 type Validation<T> = { error: string } | { value: T };
 
@@ -32,7 +35,11 @@ export const validateNewTodo = (
 	body: unknown,
 	today: string
 ): Validation<NewTODO> => {
-	const { content, dueDate, title } = (body ?? {}) as Record<string, unknown>;
+	if (!isRecord(body)) {
+		return { error: INVALID_BODY_ERROR };
+	}
+
+	const { content, dueDate, title } = body;
 	const titleResult = validateTitle(title);
 
 	if ("error" in titleResult) {
@@ -133,10 +140,12 @@ export const validateUpdate = (
 	body: unknown,
 	today: string
 ): UpdateValidation => {
-	const patch = (body ?? {}) as Record<string, unknown>;
+	if (!isRecord(body)) {
+		return { error: INVALID_BODY_ERROR, status: 400 };
+	}
 
 	if (todo.kind === "manual") {
-		const result = validateManualUpdate(todo, patch, today);
+		const result = validateManualUpdate(todo, body, today);
 
 		return "error" in result ? { ...result, status: 400 } : result;
 	}

@@ -1,4 +1,5 @@
-import type { ApiError, NewTODO, TODO, UpdateTODO } from "../types";
+import type { NewTODO, TODO, UpdateTODO } from "../types";
+import { isRecord } from "./is-record";
 
 class ApiRequestError extends Error {}
 
@@ -15,10 +16,12 @@ const send = async (input: string, method = "GET", body?: unknown) => {
 	});
 
 	if (!response.ok) {
-		const error = (await response.json().catch(() => null)) as ApiError | null;
+		const body: unknown = await response.json().catch(() => null);
 
 		throw new ApiRequestError(
-			error?.message ?? `通信に失敗しました（${String(response.status)}）`
+			isRecord(body) && typeof body.message === "string"
+				? body.message
+				: `通信に失敗しました（${String(response.status)}）`
 		);
 	}
 

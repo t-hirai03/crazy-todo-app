@@ -5,6 +5,12 @@ import { getDeleteError, validateNewTodo, validateUpdate } from "./todo-rules";
 const TODAY = "2026-11-25";
 
 describe("validateNewTodo", () => {
+	it("オブジェクトでない本文は受け付けない", () => {
+		expect(validateNewTodo(["鍵を返す"], TODAY)).toEqual({
+			error: "リクエストの形式が正しくありません"
+		});
+	});
+
 	it("前後の空白を除いたタイトルで作る", () => {
 		expect(validateNewTodo({ title: "  鍵を返す  " }, TODAY)).toEqual({
 			value: { content: "", dueDate: null, title: "鍵を返す" }
